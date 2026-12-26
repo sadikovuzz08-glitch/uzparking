@@ -7,7 +7,7 @@
      Qo'llar: DJMaesen (First Person arms), CC BY 4.0. -->
 <title>UzParkingRP</title>
 <meta name="claude:search" content="3D haydash o'yini: keng tekis maydonda Matiz, Lacetti, Nexia 2, Spark, Malibu XL, Gentra va Onix mashinalaridan birini tanlab aylanib yurasiz. Klaviatura yoki ekrandagi tugmalar bilan boshqariladi, mashina o'lchamini o'zgartirish mumkin.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#a9cbe8;font:14px system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 canvas{display:block}
@@ -122,6 +122,26 @@ h1{background:linear-gradient(100deg,#fff 30%,#19c3ad 45%,#ffd23f 55%,#fff 70%) 
 #msg{animation:glow 2s infinite alternate;border-radius:12px}#msg:empty{display:none}#race{background:#08131ab0;border-radius:12px;padding:6px 16px;top:178px}#race:empty{display:none}
 @keyframes inL{from{opacity:0;translate:-40px 0}}@keyframes inR{from{opacity:0;translate:40px 0}}@keyframes drop{from{opacity:0;scale:.6}}@keyframes shine{to{background-position:-250% 0}}@keyframes glow{to{box-shadow:0 0 22px #19c3adaa}}
 @media(max-height:500px){#spd{zoom:.75}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#moreB{display:none}
+.ph #tl,.ph #tr,.ph #left,.ph #dpad,.ph #shift,.ph #eng,.ph #nos,.ph #wheel,.ph #pedals,.ph #arrows{zoom:1!important}
+.ph #tl{left:calc(8px + env(safe-area-inset-left));top:8px;width:90px}.ph #map,.ph #mapbox,.ph #mapbox img{width:90px!important;height:90px!important}.ph #cash{font-size:12px;padding:3px 6px}
+.ph #tr{right:calc(8px + env(safe-area-inset-right));top:8px;width:auto}.ph:not(.more) #tr>*:not(:first-child),.ph:not(.more) #repair,.ph:not(.more) #left,.ph:not(.more) #dpad,.ph:not(.more) #arrows,.ph:not(.more) #bar,.ph #padL{display:none!important}
+.ph #moreB{display:block;position:fixed;right:calc(8px + env(safe-area-inset-right));top:58px;z-index:6;width:44px;height:38px;padding:0}
+.ph #spd{scale:.65;transform-origin:top center;top:4px}
+.ph #wheel{left:calc(8px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom));width:140px!important}
+.ph #pedals{right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));gap:6px}.ph #pedals button{width:52px!important;height:124px}
+.ph #shift{top:auto;right:calc(186px + env(safe-area-inset-right));bottom:8px;scale:.65;transform-origin:bottom right}
+.ph #eng{left:calc(156px + env(safe-area-inset-left));bottom:8px;width:54px;height:54px}.ph #nos{right:auto;left:calc(156px + env(safe-area-inset-left));bottom:70px;width:54px;height:44px;padding:0}
+.ph #left{left:106px;top:8px;grid-template-columns:repeat(4,44px);gap:5px}.ph #left button{width:44px;height:44px}
+.ph #dpad{right:8px;top:104px;scale:.8;transform-origin:top right}.ph #arrows{left:50%;translate:-50% 0;bottom:8px}
+.ph #chat{left:8px;bottom:auto;top:130px;transform:none;width:160px}.ph #race{top:104px;font-size:13px}.ph #msg{font-size:13px;max-width:70vw}
+.ph.port #spd{top:100px}.ph.port #shift{right:8px;bottom:142px;scale:.7}.ph.port #eng{left:8px;bottom:160px}.ph.port #nos{left:70px;bottom:165px}
+.ph.port #chat{top:200px}.ph.port #race{top:196px;left:auto;right:8px;transform:none}.ph.port #left{left:8px;top:300px;grid-template-columns:repeat(4,44px)}.ph.port #dpad{top:420px}
+.ph #hub{width:min(430px,58vw);padding:10px calc(10px + env(safe-area-inset-left));gap:8px}.ph h1{font-size:25px}.ph h2{font-size:15px}
+.ph #garage{flex-wrap:nowrap;overflow-x:auto;flex:none;padding:4px 0;touch-action:pan-x}.ph #garage button{flex:0 0 112px}
+.ph #menu{touch-action:pan-y}.ph #menu input,.ph #menu select,.ph #chatIn{font-size:16px;min-width:0}.ph #chatIn{font-size:13px;padding:6px}
+.ph.port #menu{background:linear-gradient(#0b101400 28%,#0b1014f2 46%)}.ph.port #hub{width:100%;padding-top:36vh}
+.ph #pause{overflow:auto;gap:8px}.ph #pause button{padding:10px}
 </style>
 </head>
 <body>
@@ -595,7 +615,7 @@ function enter(){hub=false;document.body.classList.remove('hub');followA=null;se
 $('goCity').onclick=async()=>{if(busy||!ready)return say('Mashina yuklanmoqda…');busy=true;leaveRoom();if(await go(3)){pole.visible=true;move();join('sf');enter()}busy=false};
 function garageCam(now){const sp=world?.spawn||[0,0,0,0],a=now*.00012;car.position.set(sp[0],sp[1],sp[2]);car.rotation.set(0,.6,0);
   const d=cam.aspect<1?9:6.5;cam.position.set(sp[0]+Math.sin(a)*d,sp[1]+2.2,sp[2]+Math.cos(a)*d);
-  cam.lookAt(sp[0]-(cam.aspect<1?0:Math.cos(a)*1.6),sp[1]+.6,sp[2]+(cam.aspect<1?0:Math.sin(a)*1.6));setFov(cam.aspect<1?75:52)}
+  cam.lookAt(sp[0]-(cam.aspect<1?0:Math.cos(a)*1.6),sp[1]+(cam.aspect<1?-1.6:.6),sp[2]+(cam.aspect<1?0:Math.sin(a)*1.6));setFov(cam.aspect<1?75:52)}
 // xonalar
 $('goRace').onclick=()=>$('races').style.display=$('races').style.display==='flex'?'none':'flex';
 function openRoom(r){room=r;join(r.code);$('races').style.display='none';$('lobby').style.display='flex'}
@@ -639,6 +659,11 @@ const gauge=document.createElement('div');gauge.id='spd';gauge.innerHTML='<div><
 const [gv,gg,gn,gd]=['b','em','label:nth-of-type(1) i','label:nth-of-type(2) i'].map(q=>gauge.querySelector(q));
 (function draw(){const k=Math.round(Math.abs(speed)*3.6);gv.textContent=k;gg.textContent=gear;gauge.style.setProperty('--v',Math.min(1,k/260)*270+'deg');gn.style.width=n2o+'%';gd.style.width=dmg+'%';requestAnimationFrame(draw)})();
 $('jb').onclick=()=>{const c=$('jc').value.trim().toUpperCase(),r=rooms.get(c);if(!r)return say('Bunday xona topilmadi');if(r.go||r.ids.length>=r.max)return say('Xona band yoki poyga boshlangan');openRoom({...r,code:c,asked:Date.now()})};
+
+// ===== telefon joylashuvi =====
+const mb=document.createElement('button');mb.id='moreB';mb.textContent='⋯';mb.setAttribute('aria-label','Qo‘shimcha tugmalar');mb.onclick=()=>document.body.classList.toggle('more');document.body.append(mb);
+const phone=()=>{const p=Math.min(innerWidth,innerHeight)<=600&&matchMedia('(pointer:coarse)').matches;document.body.classList.toggle('ph',p);document.body.classList.toggle('port',innerHeight>innerWidth)};phone();addEventListener('resize',phone);
+for(const id of['goCity','mk','jb'])$(id).addEventListener('click',()=>{if(document.body.classList.contains('ph'))document.documentElement.requestFullscreen?.().then(()=>screen.orientation.lock?.('landscape')).catch(()=>{})});
 </script>
 </body>
 </html>
