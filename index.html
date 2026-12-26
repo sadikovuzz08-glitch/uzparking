@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<!-- 3D modellar (Sketchfab), yengillashtirilgan va qayta o'lchangan. Matiz: nyranarod, Sketchfab Standard.
+     Lacetti, Nexia 2, Spark, Gentra, Onix: uzb_rx7, CC BY 4.0. Malibu XL: UZBEK 3D, CC BY 4.0.
+     Qo'llar: DJMaesen (First Person arms), CC BY 4.0. -->
+<title>Ochiq maydon – 7 ta mashina</title>
+<meta name="claude:search" content="3D haydash o'yini: keng tekis maydonda Matiz, Lacetti, Nexia 2, Spark, Malibu XL, Gentra va Onix mashinalaridan birini tanlab aylanib yurasiz. Klaviatura yoki ekrandagi tugmalar bilan boshqariladi, mashina o'lchamini o'zgartirish mumkin.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#a9cbe8;font:14px system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{display:block}
+button{font:inherit;color:#fff;background:rgba(15,25,40,.68);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 12px;cursor:pointer}
+button[aria-pressed=true]{background:#ffb300;color:#111;border-color:#ffb300;font-weight:700}
+#cars{position:fixed;top:8px;left:8px;right:8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+#cars button{flex:0 0 auto}
+.panel{background:rgba(15,25,40,.68);border-radius:10px;padding:8px 12px}
+#side{position:fixed;top:56px;left:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+#side input{width:110px;vertical-align:middle}
+#speed{position:fixed;top:56px;right:8px;text-align:right;min-width:80px}
+#speed b{font-size:30px;display:block;font-variant-numeric:tabular-nums}
+#msg{position:fixed;left:0;right:0;top:45%;text-align:center;pointer-events:none;text-shadow:0 1px 4px #000;font-size:18px}
+#help{position:fixed;left:8px;right:250px;bottom:8px;text-align:center;pointer-events:none;text-shadow:0 1px 3px #000}
+.pad{position:fixed;bottom:18px;display:none;gap:10px}
+.pad button{width:72px;height:72px;font-size:28px;border-radius:50%;touch-action:none}
+#padL{left:14px}#padR{right:14px}
+.touch .pad{display:flex}.touch #help{display:none}
+#pedals{position:fixed;right:14px;bottom:36px;display:none;gap:10px;align-items:flex-end}
+#pedals button{touch-action:none;font-weight:700}
+#pBrake,#pGas{background:repeating-linear-gradient(#59616c 0 5px,#2b3038 5px 11px);border:3px solid #aeb6c0;box-shadow:0 7px 0 #14181e,0 9px 12px rgba(0,0,0,.4);text-shadow:0 1px 3px #000;transform-origin:top;transition:transform .07s,box-shadow .07s}
+#pBrake{width:92px;height:74px;border-radius:12px}
+#pGas{width:58px;height:112px;border-radius:14px}
+#pBrake.on{transform:translateY(6px) scaleY(.94);box-shadow:0 1px 0 #14181e;border-color:#ff5246}
+#pGas.on{transform:translateY(6px) scaleY(.94);box-shadow:0 1px 0 #14181e;border-color:#3ddc6c}
+#gear{width:48px;height:48px;font-size:20px}
+.pedals #pedals{display:flex}.pedals #padR{display:none}
+.touch #pedals{bottom:24px}
+@media(max-width:520px){#padL{left:8px}.touch .pad button{width:60px;height:60px}#pedals{right:8px;gap:7px}#pBrake{width:70px}#pGas{width:50px}#gear{width:40px;height:40px}}
+#pedals,.pedals #pedals{display:flex}#padR{display:none!important}
+#pedals button{width:clamp(54px,9vw,82px);height:160px;position:relative;overflow:hidden;padding:0 0 8px;display:flex;align-items:flex-end;justify-content:center;border:2px solid #aeb6c0;border-radius:12px;touch-action:none}
+#pedals i{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--c)}#pedals span{position:relative;text-shadow:0 1px 3px #000}
+#gears{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:4px}#gears button{width:40px;height:42px;padding:0;touch-action:none}
+#help{bottom:60px}#menu{position:fixed;inset:0;z-index:9;background:rgba(10,18,30,.92);display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;text-align:center;padding:16px}#menu button{font-size:19px;padding:14px 24px}
+@media(orientation:portrait){#gears{left:auto;right:8px;transform:none;bottom:212px}}
+</style>
+</head>
+<body>
+<div id="cars"></div>
+<div id="side">
+<label class="panel">O‘lcham <input id="size" type="range" min="30" max="100" value="55"> <span id="sv"></span></label>
+<button id="eng">Motorni yoqish</button><button id="modeBtn">Uzatma turi</button><button id="cam">Kamera</button><button id="reset">Markazga</button><button id="inside" aria-pressed="false">Salon</button><button id="view">Kamerani tiklash</button>
+</div>
+<div id="speed" class="panel"><b id="kmh">0</b>km/soat<div id="rpm"></div></div>
+<div id="msg">Yuklanmoqda…</div>
+<div id="help">W gaz · S tormoz · Shift nufta · E/Q uzatma · A D rul · M motor · Probel – qo‘l tormozi · 1–7 – mashina · Sichqoncha bilan torting – atrofga qarash · g‘ildirakcha – yaqinlashtirish · C – kamera · V – salon · F – kamerani tiklash · R – markaz</div>
+<div class="pad" id="padL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
+<div class="pad" id="padR"><button data-k="down">▼</button><button data-k="up">▲</button></div>
+<div id="pedals"></div><div id="gears"></div>
+<div id="menu"><b>Qaysi uzatma bilan haydaysiz?</b><button data-m="A">Avtomat</button><button data-m="M">Mexanika</button><span>Pedalga barmoqni qo‘yib tepaga suring: qancha baland, shuncha qattiq.</span><small>Qo‘llar: DJMaesen, CC BY 4.0</small></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+// rasmlar <img> orqali ochilsin (sahifa blob: uchun fetch qilmasligi kerak)
+window.createImageBitmap=undefined;
+const $=id=>document.getElementById(id);
+// GitHub'dagi modellar manzili: FOYDALANUVCHI va REPO ni o'zingiznikiga almashtiring
+const BASE='https://cdn.jsdelivr.net/gh/sadikovuzz08-glitch/uzparking@main/';
+const CARS=[['matiz','Matiz',135],['lacetti','Lacetti',185],['nexia','Nexia 2',170],['spark','Spark',150],['malibu','Malibu XL',230],['gentra','Gentra',180],['onix','Onix',195]];
+const store={get(){try{return JSON.parse(localStorage.getItem('maydon'))||{}}catch{return{}}},set(v){try{localStorage.setItem('maydon',JSON.stringify(v))}catch{}}};
+const saved={...store.get(),...(window.claude?.hot?.data??{})};
+const S={car:saved.car??4,size:saved.size||55,x:saved.x||0,z:saved.z||0,a:saved.a||0,cam:saved.cam|0};
+let outCam=S.cam<3?S.cam:0,salonWanted=false,pedals=[];
+let yawOff=0,pitchOff=0,zoom=1,lookYaw=0,lookPitch=-.27,fovZoom=1,followA=null;
+window.claude?.hot?.snapshot?.(()=>S);
+const save=()=>store.set({car:S.car,size:S.size,cam:S.cam});
+
+const R=new T.WebGLRenderer({antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,1.75));document.body.prepend(R.domElement);
+const scene=new T.Scene();scene.background=new T.Color(0xa9cbe8);scene.fog=new T.Fog(0xa9cbe8,90,380);
+const cam=new T.PerspectiveCamera(60,1,.1,900);
+function resize(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?75:58;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+scene.environment=new T.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;
+scene.add(new T.HemisphereLight(0xdcecff,0x55504a,1));
+const sun=new T.DirectionalLight(0xfff2dd,1.6);sun.position.set(40,80,25);scene.add(sun);
+
+// tekis maydon
+const HALF=250;
+function tex(size,draw){const c=document.createElement('canvas');c.width=c.height=size;draw(c.getContext('2d'));const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();return t}
+const asphalt=tex(256,g=>{g.fillStyle='#585c62';g.fillRect(0,0,256,256);for(let i=0;i<3500;i++){const v=70+Math.random()*40|0;g.fillStyle=`rgb(${v},${v},${v+4})`;g.fillRect(Math.random()*256,Math.random()*256,2,2)}g.strokeStyle='#777d85';g.lineWidth=3;g.strokeRect(0,0,256,256)});
+asphalt.wrapS=asphalt.wrapT=T.RepeatWrapping;asphalt.repeat.set(HALF/4,HALF/4);
+const flat=(w,h,mat,x,z,y=0,rot=0)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),mat);m.rotation.set(-Math.PI/2,0,rot);m.position.set(x,y,z);scene.add(m);return m};
+flat(HALF*2,HALF*2,new T.MeshLambertMaterial({map:asphalt}),0,0);
+flat(1600,1600,new T.MeshLambertMaterial({color:0x6f9a4a}),0,0,-.15);
+const white=new T.MeshBasicMaterial({color:0xe9edf2}),yellow=new T.MeshBasicMaterial({color:0xffc52e});
+for(let i=-9;i<=9;i++){flat(.15,5,white,i*3.2,-16,.02);flat(.15,5,white,i*3.2,16,.02)}
+const ring=new T.Mesh(new T.RingGeometry(34,34.5,96),yellow);ring.rotation.x=-Math.PI/2;ring.position.set(0,.02,75);scene.add(ring);
+for(let z=-200;z<-30;z+=8){flat(.3,4,white,0,z,.02);flat(.3,4,white,-14,z,.02);flat(.3,4,white,14,z,.02)}
+// chetdagi daraxtlar
+const trunk=new T.InstancedMesh(new T.CylinderGeometry(.35,.5,3,6),new T.MeshLambertMaterial({color:0x6b4a2f}),160);
+const crown=new T.InstancedMesh(new T.ConeGeometry(2.4,6,8),new T.MeshLambertMaterial({color:0x2f6b3a}),160);
+const M=new T.Matrix4();
+for(let i=0;i<160;i++){const side=i%4,t=-HALF+(Math.floor(i/4)+.5)*(HALF*2/40),e=HALF+6;const p=[[t,-e],[t,e],[-e,t],[e,t]][side];trunk.setMatrixAt(i,M.makeTranslation(p[0],1.5,p[1]));crown.setMatrixAt(i,M.makeTranslation(p[0],5.5,p[1]))}
+scene.add(trunk,crown);
+
+// mashina
+const car=new T.Group(),body=new T.Group();scene.add(car);car.add(body);
+const shadow=flat(1,1,new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:tex(128,g=>{g.filter='blur(12px)';g.fillStyle='rgba(0,0,0,.55)';g.fillRect(26,18,76,92)})}),0,0);
+car.add(shadow);shadow.position.y=.03;
+const loader=new GLTFLoader(),cache=[];let wheels=[],ready=false;
+// salon va pedallar faqat shu mashinalarda
+const hasCab=i=>CARS[i][0]==='matiz'||CARS[i][0]==='malibu';
+function preparePedals(m){
+  for(const name of ['gas','brake']){const p=m.getObjectByName(name);if(!p)continue;
+    p.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.userData.pedal=name}});
+    const b=new T.Box3().setFromObject(p),c=b.getCenter(new T.Vector3());
+    // barmoq bilan tegish oson bo'lishi uchun ko'rinmas katta yuza
+    const hit=new T.Mesh(new T.BoxGeometry(name==='gas'?.075:.078,.15,.1),new T.MeshBasicMaterial({visible:false}));
+    hit.position.set(c.x-p.position.x,b.min.y+.06-p.position.y,b.min.z+.03-p.position.z);hit.userData.pedal=name;p.add(hit)}}
+const lamp=new T.PointLight(0xfff1e0,0,3,1.5);
+const load=i=>cache[i]??=loader.loadAsync(BASE+CARS[i][0]+'.glb').then(g=>{preparePedals(g.scene);return g.scene}).catch(e=>{cache[i]=undefined;throw e});
+async function pick(i){
+  S.car=i;save();[...$('cars').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+  $('msg').textContent=CARS[i][1]+' yuklanmoqda…';
+  try{const m=await load(i);if(S.car!==i)return;
+    body.clear();body.add(m);arms&&(arms.fit=false);
+    eye=new T.Vector3(...m.userData.eye);
+    pedals=hasCab(i)?['gas','brake'].map(n=>m.getObjectByName(n)).filter(Boolean):[];
+    lamp.position.set(0,eye.y,eye.z+.25);body.add(lamp);arms&&body.add(arms.m);
+    if(S.cam===3&&!hasCab(i)){S.cam=outCam;salonWanted=true}else if(salonWanted&&hasCab(i)){S.cam=3;salonWanted=false}
+    showCam();const sw=m.getObjectByName('steer');
+    wheelRim=sw?{o:sw,axis:new T.Vector3(...sw.userData.axis).normalize(),r:sw.userData.sr,c:sw.position.clone()}:null;
+    wheels=m.children.filter(o=>o.name.startsWith('wheel')).map(o=>{o.rotation.order='YXZ';return{o,front:o.name[5]==='F',r:o.userData.r||.3}});
+    shadow.scale.set(2.6,5.6,1);$('msg').textContent='';ready=true;
+  }catch(e){console.error(e);$('msg').textContent='Mashina yuklanmadi. Tugmani qayta bosing.'}
+}
+CARS.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c[1];b.onclick=()=>{b.blur();pick(i)};$('cars').append(b)});
+function setSize(v){S.size=v;car.scale.setScalar(v/100);$('sv').textContent=v+'%';save()}
+$('size').value=S.size;setSize(+S.size);$('size').oninput=e=>setSize(+e.target.value);
+
+// boshqaruv
+const keys={},touch={};
+const MAP={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',Space:'brake',ShiftLeft:'clutch',ShiftRight:'clutch'};
+let speed=0,steer=0,first=true,wheelRim=null,eye=null,vx=0,vz=0,wz=S.a;
+const reset=()=>{S.x=S.z=S.a=0;speed=steer=vx=vz=wz=0};
+// salondan qaraganda oynalar qoramtir bo'lmasin
+const clearGlass=()=>{const on=S.cam===3;body.traverse(o=>{const m=o.material;if(!m||!(m.transparent||/glass|window/i.test(m.name)))return;
+  m.userData.was??={o:m.opacity,t:m.transparent,d:m.depthWrite};const w=m.userData.was;
+  m.transparent=on||w.t;m.opacity=on?Math.min(w.o,.08):w.o;m.depthWrite=on?false:w.d;m.needsUpdate=true})};
+const resetView=()=>{yawOff=pitchOff=lookYaw=0;zoom=fovZoom=1;lookPitch=-.27};
+const showCam=()=>{const on=S.cam===3,cabCar=hasCab(S.car);
+  clearGlass();$('help').style.display=on?'none':'';lamp.intensity=on?.5:0;
+  $('inside').style.display=cabCar?'':'none';$('inside').setAttribute('aria-pressed',on);
+  
+  cam.near=on?.02:.1;save()};
+const nextCam=()=>{salonWanted=false;const n=hasCab(S.car)?4:3;S.cam=(S.cam+1)%n;if(S.cam<3)outCam=S.cam;resetView();showCam()};
+const toggleInside=()=>{if(!hasCab(S.car))return;salonWanted=false;if(S.cam===3)S.cam=outCam;else{outCam=S.cam;S.cam=3}resetView();showCam()};
+// kamerani sichqoncha / barmoq bilan boshqarish va 3D pedallarni bosish
+const el=R.domElement,pointers=new Map(),ray=new T.Raycaster();el.style.touchAction='none';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function pedalAt(e){if(!pedals.length)return null;ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight*2-1)),cam);
+  // old tomonda boshqa detal turgan bo'lsa ham pedal bosilsin, lekin faqat salonda
+  if(S.cam!==3)return null;const h=ray.intersectObjects(pedals,true)[0];return h?h.object.userData.pedal:null}
+const zoomBy=f=>{if(S.cam===3)fovZoom=clamp(fovZoom*f,.5,1.25);else zoom=clamp(zoom*f,.45,4)};
+el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);const pedal=pedalAt(e);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,y0:e.clientY,pedal});if(!pedal)el.style.cursor='grabbing'});
+el.addEventListener('pointermove',e=>{const p=pointers.get(e.pointerId);if(!p){el.style.cursor=pedalAt(e)?'pointer':'grab';return}
+  const dx=e.clientX-p.x,dy=e.clientY-p.y;
+  if(!p.pedal){const others=[...pointers.values()].filter(q=>q!==p&&!q.pedal);
+    if(others.length){const o=others[0],before=Math.hypot(p.x-o.x,p.y-o.y),after=Math.hypot(e.clientX-o.x,e.clientY-o.y);if(before>10&&after>10)zoomBy(before/after)}
+    else if(S.cam===3){lookYaw=clamp(lookYaw-dx*.005,-3,3);lookPitch=clamp(lookPitch-dy*.005,-1.25,.9)}
+    else{yawOff-=dx*.008;const base=VIEWS[S.cam].pitch;pitchOff=clamp(pitchOff+dy*.005,.03-base,1.5-base)}}
+  p.x=e.clientX;p.y=e.clientY});
+for(const n of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(n,e=>{pointers.delete(e.pointerId);el.style.cursor='grab'});
+el.addEventListener('wheel',e=>{e.preventDefault();zoomBy(Math.exp(e.deltaY*.0012))},{passive:false});
+const VIEWS=[{d:7.6,pitch:.29,scale:true},{d:5,pitch:.23,scale:true},{d:50,pitch:1.1,scale:false}];
+addEventListener('keydown',e=>{if(MAP[e.code]){keys[MAP[e.code]]=1;e.preventDefault();if(document.activeElement!==document.body)document.activeElement.blur();return}
+  if(/^Digit[1-7]$/.test(e.code))pick(+e.code[5]-1);if(e.code==='KeyC')nextCam();if(e.code==='KeyV')toggleInside();if(e.code==='KeyR')reset();if(e.code==='KeyM')engine();if((e.code==='KeyE'||e.code==='KeyQ')&&!e.repeat){const l=GEARS[mode],n=l[l.indexOf(gear)+(e.code==='KeyE'?1:-1)];if(n)shift(n)}if(e.code==='KeyF')resetView()});
+addEventListener('keyup',e=>{if(MAP[e.code])keys[MAP[e.code]]=0});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=0;for(const k in touch)touch[k]=0;pointers.clear()});
+for(const b of document.querySelectorAll('[data-k]')){const k=b.dataset.k;
+  b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);touch[k]=1};
+  b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>touch[k]=0;b.oncontextmenu=e=>e.preventDefault()}
+if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
+addEventListener('touchstart',()=>document.body.classList.add('touch'),{once:true});
+$('cam').onclick=e=>{nextCam();e.target.blur()};$('inside').onclick=e=>{toggleInside();e.target.blur()};
+$('view').onclick=e=>{resetView();e.target.blur()};$('reset').onclick=e=>{reset();e.target.blur()};
+// uzatmalar, pedallar, motor
+const GEARS={A:['P','R','N','D'],M:['R','N','1','2','3','4','5']};
+let mode='A',gear='P',on=false,rpm=0,lastE=0,handT=0,ped={},sayT=0;
+const say=t=>{$('msg').textContent=t;clearTimeout(sayT);sayT=setTimeout(()=>$('msg').textContent='',3500)};
+const mark=()=>{for(const b of $('gears').children)b.setAttribute('aria-pressed',b.textContent===gear);$('eng').textContent=on?'Motorni o‘chirish':'Motorni yoqish'};
+const val=n=>ped[n]?ped[n].v:0;
+function makePed(n,name,color){const b=document.createElement('button');b.style.setProperty('--c',color);b.innerHTML='<i></i><span></span>';$('pedals').append(b);
+  const o=ped[n]={v:0,t:0,id:null,y:0,b,name};
+  b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);o.id=e.pointerId;o.y=e.clientY+o.v*130;o.t=o.v};
+  b.onpointermove=e=>{if(e.pointerId===o.id)o.t=clamp((o.y-e.clientY)/130,0,1)};
+  b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>{o.id=null;o.t=0};b.oncontextmenu=e=>e.preventDefault()}
+function setMode(m){mode=m;gear=m==='A'?'P':'N';on=false;speed=vx=vz=0;ped={};$('pedals').innerHTML='';$('gears').innerHTML='';$('menu').style.display='none';
+  if(m==='M')makePed('clutch','Nufta','#3b82c4cc');makePed('brake','Tormoz','#c8382ecc');makePed('gas','Gaz','#2f9e58cc');
+  for(const g of GEARS[m]){const b=document.createElement('button');b.textContent=g;b.onpointerdown=e=>{e.preventDefault();shift(g)};$('gears').append(b)}
+  if(hasCab(S.car)&&S.cam!==3)toggleInside();mark();say('Motorni yoqing')}
+function shift(g){if(g===gear)return;
+  if(mode==='M'&&on&&g!=='N'&&val('clutch')<.8)return say('Avval nuftani oxirigacha bosing');
+  if(mode==='A'&&gear==='P'&&val('brake')<.2)return say('P dan chiqish uchun tormozni bosing');
+  if((g==='R'&&speed>1)||(g==='P'&&Math.abs(speed)>1)||(!'RNP'.includes(g)&&speed<-1))return say('Avval to‘xtang');
+  gear=g;handT=.8;mark()}
+function engine(){if(on)on=false;else{
+    if(mode==='A'&&gear!=='P'&&gear!=='N')return say('P yoki N ga qo‘ying');
+    if(mode==='M'&&gear!=='N'&&val('clutch')<.8)return say('Nuftani bosing yoki N ga qo‘ying');
+    on=true;say(mode==='M'?'Nufta, keyin 1; gaz bering va nuftani sekin qo‘yvoring':'Tormozni bosib D ni tanlang')}mark()}
+$('eng').onclick=e=>{engine();e.target.blur()};$('modeBtn').onclick=e=>{$('menu').style.display='';e.target.blur()};
+for(const b of document.querySelectorAll('[data-m]'))b.onclick=()=>setMode(b.dataset.m);
+function drive(dt,max){
+  for(const n in ped){const o=ped[n];let held=0;
+    for(const p of pointers.values())if(p.pedal===n)held=Math.max(held,clamp((p.y0-p.y)/130,0,1));
+    const key=keys[{gas:'up',brake:'down',clutch:'clutch'}[n]],t=key?1:o.id!==null?o.t:held;
+    const rate=o.id!==null||held?20:t>o.v?1.2:n==='clutch'?1.6:5;o.v+=clamp(t-o.v,-rate*dt,rate*dt);
+    o.b.firstChild.style.height=o.v*100+'%';o.b.lastChild.innerHTML=o.name+'<br>'+Math.round(o.v*100)+'%'}
+  const gas=on?val('gas'):0,brake=val('brake'),sp=Math.abs(speed);let want=0;
+  if(mode==='A'){const d=gear==='D'?1:gear==='R'?-1:0;
+    if(on&&d){const top=d>0?max:9;speed+=d*13*Math.pow(gas,1.4)*Math.max(0,1-speed*d/top)*dt;
+      if(!brake&&speed*d<2)speed+=d*1.6*dt}
+    want=on?850+gas*2500+(d?sp*70:gas*2500):0}
+  else{const n=gear==='N'?0:gear==='R'?-1:+gear,g=Math.abs(n),e=1-val('clutch'),F=[0,.2,.38,.57,.77,1];
+    const top=n<0?8:F[g]*max,min=g<2?.8:F[g-1]*max*.45;
+    if(on&&n){const d=Math.sign(n),s=speed*d,rise=(e-lastE)/Math.max(dt,.001);
+      if(s<min&&((g<2&&rise>2.5&&e>.6&&gas<.4)||(e>.9&&(gas<.08||g>1)))){on=false;mark();say('Motor o‘chib qoldi! Nuftani sekinroq qo‘yvoring')}
+      else if(s<top*Math.max(gas,g<2?.1:0))speed+=d*e*(g<2?1.2:.3)*(1+gas*gas*(n<0?3:[0,6,4.5,3.4,2.6,2][g]))*dt;
+      else speed-=d*e*1.5*(1-gas)*dt}
+    lastE=e;want=on?850+Math.max(gas*4000*(n?1-e:1),n?sp/top*5200*e:0):0}
+  const drag=(.35+speed*speed*.0008+brake*brake*26+(gear==='P'?30:0))*dt;
+  speed=Math.abs(speed)<=drag?0:speed-Math.sign(speed)*drag;
+  rpm+=(Math.min(want,7000)-rpm)*Math.min(1,dt*6);
+  $('rpm').textContent=(on?Math.round(rpm/100)*100+' ayl/daq':'Motor o‘chiq')+' · '+gear}
+// haydovchining qo'llari
+let arms=null;const V=(x,y,z)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion(),wpos=b=>b.getWorldPosition(V());
+loader.loadAsync(BASE+'arms.glb').then(g=>{const m=g.scene,B={},all=[];
+  m.traverse(o=>{if(o.isMesh)o.frustumCulled=false;if(o.isBone){all.push(o);const k=o.name.match(/^([LR]_[a-z]+\d?)/);if(k)B[k[1]]=o}});
+  m.updateMatrixWorld(true);if(wpos(B.L_arm).x<wpos(B.R_arm).x){m.rotation.y=Math.PI;m.updateMatrixWorld(true)}
+  const len=wpos(B.L_arm).distanceTo(wpos(B.L_elbow))+wpos(B.L_elbow).distanceTo(wpos(B.L_wrist));
+  const mid=wpos(B.L_arm).add(wpos(B.R_arm)).multiplyScalar(.5);
+  arms={m,B,len,mid,fit:false,rest:all.map(b=>[b,b.quaternion.clone()])};body.add(m)}).catch(e=>{console.error(e);say('Qo‘l modeli yuklanmadi')});
+function turn(b,q){const p=b.parent.getWorldQuaternion(Q());b.quaternion.premultiply(p.clone().invert().multiply(q).multiply(p));b.updateMatrixWorld(true)}
+const aim=(b,c,to)=>turn(b,Q().setFromUnitVectors(wpos(c).sub(wpos(b)).normalize(),to.clone().sub(wpos(b)).normalize()));
+function basis(f,n){f=f.clone().normalize();n=n.clone().addScaledVector(f,-n.dot(f)).normalize();return Q().setFromRotationMatrix(new T.Matrix4().makeBasis(f,n,f.clone().cross(n)))}
+function solve(s,to,F,N,curl,bq){const B=arms.B,a=B[s+'_arm'],el=B[s+'_elbow'],w=B[s+'_wrist'];
+  const P=wpos(a),l1=P.distanceTo(wpos(el)),l2=wpos(el).distanceTo(wpos(w)),d=to.clone().sub(P),L=clamp(d.length(),Math.abs(l1-l2)+.001,l1+l2-.001);d.normalize();
+  const pole=V(s==='L'?1:-1,-1,0).applyQuaternion(bq);pole.addScaledVector(d,-pole.dot(d)).normalize();
+  const x=(l1*l1-l2*l2+L*L)/(2*L),E=P.clone().addScaledVector(d,x).addScaledVector(pole,Math.sqrt(Math.max(0,l1*l1-x*x)));
+  aim(a,el,E);aim(el,w,to);
+  const rel=k=>wpos(B[s+k]).sub(wpos(w)),i=rel('_point1'),p=rel('_pink1');
+  turn(w,basis(F,N).multiply(basis(rel('_middle1'),s==='R'?i.clone().cross(p):p.clone().cross(i)).invert()));
+  const ax=F.clone().cross(N).normalize();
+  for(const f of ['point','middle','ring','pink','thumb'])for(let j=1;j<4;j++){const b=B[s+'_'+f+j];if(b)turn(b,Q().setFromAxisAngle(ax,f==='thumb'?curl*.25:j===1?curl*.7:curl))}}
+function pose(dt){handT=Math.max(0,handT-dt);if(!arms)return;const show=S.cam===3&&!!wheelRim&&!!eye&&hasCab(S.car);arms.m.visible=show;if(!show)return;
+  const {r,axis,c}=wheelRim,up=V(0,1,0).addScaledVector(axis,-axis.y).normalize(),right=V(-1,0,0),sh=V(eye.x,eye.y-.24,eye.z-.08);
+  if(!arms.fit){const reach=sh.clone().add(V(.19,0,0)).distanceTo(c.clone().addScaledVector(right,-r)),k=Math.max(.55,reach*1.1)/arms.len;
+    arms.m.scale.setScalar(k);arms.m.position.copy(sh).sub(arms.mid.clone().multiplyScalar(k));arms.fit=true}
+  for(const [b,q] of arms.rest)b.quaternion.copy(q);car.updateMatrixWorld(true);
+  const bq=body.getWorldQuaternion(Q()),dir=v=>v.applyQuaternion(bq).normalize(),turnA=clamp(steer*5,-1.1,1.1);
+  for(const s of 'LR'){const sx=s==='L'?-1:1,rot=v=>v.applyAxisAngle(axis,turnA);
+    const rad=rot(right.clone().multiplyScalar(sx*.92).addScaledVector(up,.4)).normalize();
+    let to=body.localToWorld(c.clone().addScaledVector(rad,r).addScaledVector(axis,.06).addScaledVector(up,-.04)),
+      F=dir(rot(up.clone().addScaledVector(right,-sx*.3)).addScaledVector(axis,-.6)),N=dir(rad.clone().negate().addScaledVector(axis,-.4)),curl=.85;
+    if(s==='R'&&handT>0){const k=clamp(Math.sin(Math.PI*(1-handT/.8))*2,0,1);
+      to.lerp(body.localToWorld(V(eye.x-.3,c.y-.18,c.z-.04)),k);F.lerp(dir(V(0,-.25,1)),k).normalize();N.lerp(dir(V(0,-1,-.2)),k).normalize();curl=.6}
+    solve(s,to,F,N,curl,bq)}}
+let last=performance.now();const look=new T.Vector3(),want=new T.Vector3();
+function setFov(f){if(Math.abs(cam.fov-f)>.01){cam.fov=f;cam.updateProjectionMatrix()}}
+function step(dt){
+  const k=n=>keys[n]||touch[n]?1:0;
+  const max=CARS[S.car][2]/3.6,hb=k('brake');
+  if(ready){
+    drive(dt,max);
+    if(hb)speed-=Math.sign(speed)*Math.min(Math.abs(speed),14*dt);
+    speed=Math.max(-9,Math.min(max,speed));
+    const target=(k('left')-k('right'))*.55/(1+Math.abs(speed)/(hb?40:16));
+    steer+=(target-steer)*Math.min(1,dt*8);
+    const scale=S.size/100;
+    S.a+=speed*Math.tan(steer)/(2.6*Math.max(.7,scale))*(hb?1.35:1)*dt;
+    // yo'l bilan ilashish: qo'l tormozida mashina sirpanadi
+    const grip=Math.min(1,dt*(hb?1.8:9));
+    vx+=(Math.sin(S.a)*speed-vx)*grip;vz+=(Math.cos(S.a)*speed-vz)*grip;
+    S.x+=vx*dt;S.z+=vz*dt;
+    const lim=HALF-3;
+    if(Math.abs(S.x)>lim){S.x=Math.sign(S.x)*lim;speed*=.4;vx=0}
+    if(Math.abs(S.z)>lim){S.z=Math.sign(S.z)*lim;speed*=.4;vz=0}
+    const down={gas:val('gas'),brake:val('brake')};
+    for(const p of pedals){const on=down[p.name]?1:0;p.rotation.x+=(-.3*down[p.name]-p.rotation.x)*Math.min(1,dt*18);
+      p.traverse(o=>{if(o.userData.pedal&&o.material.emissive)o.material.emissive.setHex(on?(p.name==='gas'?0x1f8f3a:0xb3261e):0)})}
+    for(const w of wheels){w.o.rotation.x+=speed*dt/(w.r*scale);if(w.front)w.o.rotation.y=steer}
+    body.rotation.z=steer*Math.min(Math.abs(speed),30)*.004;
+    if(wheelRim)wheelRim.o.quaternion.setFromAxisAngle(wheelRim.axis,steer*5);
+      }
+  car.position.set(S.x,0,S.z);car.rotation.y=S.a;
+  const aspectFov=cam.aspect<1?75:58;
+  if(S.cam===3&&eye){ // haydovchi o'rni
+    car.updateMatrixWorld(true);body.localToWorld(want.copy(eye));
+    const c=Math.cos(lookPitch);
+    look.set(eye.x+Math.sin(lookYaw)*c,eye.y+Math.sin(lookPitch),eye.z+Math.cos(lookYaw)*c);body.localToWorld(look);
+    cam.position.copy(want);cam.lookAt(look);setFov((cam.aspect<1?84:72)*fovZoom);followA=S.a;
+  }else{
+    const v=VIEWS[S.cam]||VIEWS[0];
+    if(followA===null)followA=S.a;
+    followA+=Math.atan2(Math.sin(S.a-followA),Math.cos(S.a-followA))*(1-Math.exp(-dt*5));
+    const yaw=(S.cam===2?0:followA)+yawOff,p=v.pitch+pitchOff,d=v.d*zoom*(v.scale?.75+.45*S.size/100:1);
+    look.set(S.x,.6,S.z);
+    cam.position.set(S.x-Math.sin(yaw)*Math.cos(p)*d,.6+Math.sin(p)*d,S.z-Math.cos(yaw)*Math.cos(p)*d);
+    cam.lookAt(look);setFov(aspectFov);
+  }
+  pose(dt);
+  $('kmh').textContent=Math.round(Math.abs(speed)*3.6);
+}
+R.setAnimationLoop(now=>{const dt=Math.min((now-last)/1000,.05);last=now;step(dt);R.render(scene,cam)});
+window.game={S,pick,get ready(){return ready}};
+pick(S.car).then(async()=>{for(let i=0;i<CARS.length;i++)await load(i).catch(()=>{})});
+</script>
+</body>
+</html>
