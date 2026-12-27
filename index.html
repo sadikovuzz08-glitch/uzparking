@@ -10,6 +10,7 @@ QOIDA: har o‘zgarishdan keyin pastdagi tarixga sana va qisqa izoh yozing.
 TARIX:
 - 2026-12-26: garaj menyusi, SF shahri, sahro poyga xonalari, pauza, online (Firebase), ZIS-110, telefon HUD.
 - 2026-12-26: ishlar (parking, taksi, YPX, mexanik), avtosalon/tuning, Google saqlash, vazifalar, reyting, sozlamalar, shoxobchalar.
+- 2026-12-27: Subframe maketi (project a14ad78247ea: Garaj, HUD) bo‘yicha yangi dizayn.
 - 2026-12-26: ko‘rgazma garaj; menyu ochilmaydigan xato tuzatildi; strelkalar; #up-admin panel; Malibu eshigi; Matiz = daewoo_matiz.glb.
 CHEKLOV: admin paroli kodda ko‘rinadi, haqiqiy himoya Firebase Rules (admin UID). Pul brauzerda hisoblanadi.
 Limitli mashinalarda P.own indeks bo‘yicha; uzrpconfig/cars yozuvini bazadan qo‘lda o‘chirmang.
@@ -176,6 +177,34 @@ body.ph.arrows #padL{display:flex!important;left:8px;bottom:8px}body.arrows #pad
 #news{position:absolute;left:50%;top:54px;translate:-50% 0;background:#000b;padding:4px 14px;border-radius:8px;color:#ffd23f}#news:empty{display:none}
 #admin{position:fixed;right:0;top:0;bottom:0;width:min(360px,100%);z-index:40;overflow:auto;background:#0b1217f7;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;touch-action:pan-y}#admin[hidden]{display:none!important}
 #admin>*,#admin details>*{flex:none}#admin label{display:flex;justify-content:space-between;gap:8px;margin:5px 0;font-size:13px}#admin input{user-select:text;max-width:55%;font-size:16px}#admin details button,#admin .form button{margin:3px}
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap');
+body,button,input,select{font-family:'Barlow Condensed',system-ui,sans-serif!important;font-weight:700}
+#top h1{font:800 20px 'Barlow Condensed',system-ui!important;border:2px solid #19c3ad;border-radius:3px;background:#0b0d10cc;padding:3px 9px;animation:none!important;color:#f2f4f5;-webkit-text-fill-color:#f2f4f5;text-transform:uppercase}
+#money{border:1px solid #ffd23f66;border-radius:3px;background:#0b0d10cc!important;color:#ffd23f!important;font-weight:800;font-size:19px!important}
+.arrow{top:40%!important}.arrow button{width:52px!important;height:52px!important;border-radius:4px!important;background:#19c3ad!important;border:2px solid #7ff5e6!important;color:#06201d!important;font-weight:800;box-shadow:0 0 16px #19c3adaa}
+#tabs{left:0!important;right:0;bottom:0!important;max-width:none!important;gap:0!important;flex-wrap:nowrap!important;height:52px;background:#0b0d10f2;border-top:1px solid #2c363b}
+#tabs button{flex:1;min-width:0;padding:4px 0!important;border:0!important;border-top:3px solid transparent!important;border-radius:0;background:none!important;color:#9aa5ab!important;font:700 12px 'Barlow Condensed',system-ui!important}
+#tabs button::before{content:attr(data-i);display:block;font-size:18px;line-height:20px}#tabs button.on{color:#ffd23f!important;border-top-color:#ffd23f!important;background:#ffd23f14!important}
+.pane{bottom:58px!important;background:#12171bf2!important;border:1px solid #2c363b;border-radius:4px!important}
+#info{top:46px!important;right:8px;width:250px!important;max-height:calc(100% - 106px)!important;background:#12171bee!important;border:1px solid #2c363b;border-radius:4px!important;padding:8px 10px!important}
+#ib{gap:6px!important}#ib h2{font:800 24px 'Barlow Condensed',system-ui;text-transform:uppercase}
+.chip{align-self:flex-start;font-size:12px;border-radius:2px;padding:1px 7px;border:1px solid #4a555b;color:#9aa5ab}.chip.own{border-color:#19c3ad;color:#19c3ad;background:#19c3ad26}.chip.sel{background:#ffd23f;color:#0b0d10;border-color:#ffd23f}
+.stats{display:flex;gap:6px}.stats div{flex:1;background:#0b0d10b3;border-radius:3px;padding:3px 8px;font-size:11px;color:#9aa5ab}.stats b{display:block;font-size:18px;color:#f2f4f5}.stats div+div b{color:#ffd23f}
+#ib button{min-height:40px;border-radius:3px;border:2px solid #19c3ad;background:#0b0d10b3;color:#19c3ad;text-transform:uppercase;font-weight:800}#ib button.buy{background:#19c3ad;color:#0b0d10}#ib button:disabled{border:1px dashed #4a555b;color:#6b767c;background:none}
+.eng{display:flex;gap:4px;align-items:center;font-size:12px;color:#9aa5ab}.eng i{flex:1;height:8px;background:#2c363b;transform:skewX(-12deg)}.eng i.f{background:#19c3ad}.warn{color:#ff8a80;font-size:12px}
+#spd{width:210px!important;scale:1!important;top:6px!important;background:#12171bcc;border:1px solid #2c363b;border-radius:4px;padding:5px 9px}
+#spd>div{width:auto!important;height:auto!important;background:none!important;filter:none!important;flex-direction:row!important;justify-content:flex-start!important;align-items:baseline!important;gap:5px;border-radius:0}
+#spd b{font:800 34px/1 'Barlow Condensed',system-ui!important}#spd em{margin-left:auto;border:2px solid #19c3ad;border-radius:3px;color:#19c3ad;padding:0 9px;font-size:20px}
+#spd label{display:flex!important;align-items:center;gap:6px;background:none!important;padding:1px 0!important;font-size:11px}#spd i{height:6px!important;transform:skewX(-20deg)}#spd label i{margin-right:auto}
+#spd.hurt{border-color:#e0453a;box-shadow:0 0 14px #e0453a99}#spd.hurt::after{content:'⚠ SHIKAST: TA’MIRLANG';display:block;background:#e0453a;font-size:11px;text-align:center;border-radius:2px;margin-top:3px}
+.ph.port #spd{top:104px!important}
+#jt{background:#ffd23f!important;color:#0b0d10!important;border-radius:4px!important;min-height:44px;padding:0 16px;font-weight:800;text-transform:uppercase}
+#jm button{background:#12171bf2;border:1px solid #2c363b;color:#f2f4f5;border-radius:3px;text-align:left}
+#js,#care,#chatIn,#cash{background:#12171bcc!important;border:1px solid #2c363b;border-radius:4px!important}#cash{color:#ffd23f!important;font-weight:800}#js:not(:empty){border-left:3px solid #19c3ad}
+#map{border-radius:50%}
+#next{right:268px!important}#money{white-space:nowrap}.ph.port #next{right:10px!important}.ph.port .arrow{top:30%!important}
+#left button,#tr button,#dpad button,#eng,#nos,#pedals button,#moreB{border-radius:4px!important}#moreB,#tr button{background:#12171bcc!important;border:2px solid #19c3ad!important}
+#nos{border:2px solid #19c3ad!important;background:#19c3ad40!important}#eng{border:2px solid #ffd23f!important}
 </style>
 </head>
 <body>
@@ -782,7 +811,7 @@ CARS.forEach((c,i)=>{const x=(i%4-1.5)*4.6,z=i<4?-4.5:2,g=new T.Group();g.positi
 const vRing=new T.Mesh(new T.RingGeometry(2.4,2.65,48).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0x19c3ad,side:2}));lot.add(vRing);
 function showroom(){const g=lineup[vSel],k=Math.max(1,1.45/cam.aspect);vRing.position.set(g.position.x,Y+.05,g.position.z);vRing.scale.setScalar(1+Math.sin(performance.now()/300)*.04);
   const to=vFocus?new T.Vector3(g.position.x+2.5,Y+2.8,g.position.z+6.5*Math.min(k,1.8)):new T.Vector3(0,Y+8.5*k,13*k);
-  cam.position.lerp(to,cam.position.y<Y-50?1:.08);vLook.lerp(vFocus?new T.Vector3(g.position.x,Y+.6,g.position.z):new T.Vector3(0,Y,-.8),.08);cam.lookAt(vLook);setFov(cam.aspect<1?65:48)}
+  const side=cam.aspect>1&&vInfo.style.display==='flex'?5:0;to.x+=side;cam.position.lerp(to,cam.position.y<Y-50?1:.08);vLook.lerp(vFocus?new T.Vector3(g.position.x+side*.6,Y+.6,g.position.z):new T.Vector3(side,Y,-.8),.08);cam.lookAt(vLook);setFov(cam.aspect<1?65:48)}
 // menyu: yuqori qator, pastki tugmalar, oynalar
 const vHub=$('hub'),addBox=(id,html,cls)=>{const d=document.createElement('div');d.id=id;d.innerHTML=html||'';if(cls)d.className=cls;vHub.append(d);return d};
 const vKids=[...vHub.children];
@@ -915,6 +944,23 @@ function edit(parent,id){form?.remove();form=mk('div',parent,{className:'form'})
   for(const[t,pub]of[['Public qilish',true],['Qoralama / o‘yindan olish',false]])mk('button',form,{textContent:t,onclick:()=>{c.pub=pub;write('uzrpconfig/cars/'+id,c)}})}
 const route_=()=>{if(location.hash!=='#up-admin')return;if(!hub)toGarage();sessionStorage.getItem('uzrp-admin')?panelA():login()};
 addEventListener('hashchange',route_);route_();
+
+// ===== yangi dizayn (Subframe maketi: Garaj, HUD) =====
+const ICON={START:'▶',GARAJ:'🏠',PERSONAJ:'👤','DO‘KON':'🛒',VAZIFA:'📋',REYTING:'📊',SOZLASH:'⚙'};
+for(const b of $('tabs').children){b.dataset.i=ICON[b.textContent]||'';b.addEventListener("click",()=>markTab(b))}
+function markTab(b){for(const x of $('tabs').children)x.classList.toggle('on',x===b)}
+markTab([...$("tabs").children].find(b=>b.textContent==='GARAJ'));
+infoPanel=function(){const i=vSel,own=P.own.includes(i),lv=P.eng?.[i]||0;vInfo.style.display='flex';vBody.textContent='';vTune.style.display='none';
+  const add=(tag_,cls,text,p=vBody)=>{const e=mk(tag_,p,{className:cls||''});if(text!=null)e.textContent=text;return e};
+  add('h2','',CARS[i][1]);add('span','chip '+(!own?'':S.car===i?'sel':'own'),!own?'🔒 Qulflangan':S.car===i?'Tanlangan':'Sotib olingan');
+  const st=add('div','stats');for(const[t,v]of[['Tezlik',CARS[i][2]+' km/soat'],['Narxi','$ '+PRICE[i]]]){const d=add('div','',t,st);add('b','',v,d)}
+  const button=(text,cls,f,off)=>{const b=add('button',cls,text);b.onclick=f;b.disabled=!!off;return b};
+  if(!own){const need=Math.ceil(PRICE[i]-cash);button('Sotib olish','buy',async()=>{await buy(i)},need>0);if(need>0)add('span','warn','Mashina uchun yana $ '+need+' kerak');return}
+  button(vFocus?'Tuningni yopish':'Tuning','',()=>{vFocus=!vFocus;infoPanel()});
+  if(!vFocus)return;$('col').value=P.col[i]||'#1466b8';vTune.style.display='block';
+  const e=add('div','eng','Dvigatel '+lv+'/3');for(let k=0;k<3;k++)add('i',k<lv?'f':'',null,e);
+  if(lv<3){const cost=1500*(lv+1),need=Math.ceil(cost-cash);button('Dvigatelni kuchaytirish: $ '+cost,'buy',()=>{if(cash<cost)return say('Pul yetmaydi');cash-=cost;(P.eng??={})[i]=lv+1;tuneSpeed();persist();infoPanel()},need>0);if(need>0)add('span','warn','Dvigatel uchun yana $ '+need+' kerak')}};
+setInterval(()=>gauge.classList.toggle('hurt',dmg>=60),300);
 </script>
 </body>
 </html>
