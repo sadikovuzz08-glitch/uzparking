@@ -681,6 +681,8 @@ body.chatOpen #chatWrap{display:flex}
 #pedalsUI .pedal{height:160px;min-width:62px;touch-action:none;border-radius:12px;color:#fff}#pedalsUI .pedal[hidden]{display:none}#pedalsUI .clutch{border:2px solid #3b82c4}
 @media(max-height:500px){#gearBox.lever{height:150px!important;width:112px!important}#gearBox.lever.A{width:76px!important}#pedalsUI .pedal{height:128px;min-height:0;min-width:54px}}
 #xBox input{font:inherit;padding:9px;border-radius:6px;user-select:text}
+#veil{position:fixed;inset:0;z-index:90;background:#0b0d10;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;text-align:center;padding:24px}#veil[hidden]{display:none}
+#own{overflow:auto;max-height:100%;padding:12px}#own div.acard{margin:10px 0;width:auto}#own button,#own input{font:inherit;margin:3px;padding:8px;border-radius:6px}
 </style>
 </head>
 <body class="hub">
@@ -4792,6 +4794,8 @@ function draw() {
   el('button', r, 'Parking darajalari').onclick = levels;
   el('button', r, 'Do‘stlar').onclick = friends;
   el('button', r, 'Turnir').onclick = tourney;
+  el('button', r, 'Yetkazib berish').onclick = deliver;
+  el('button', r, 'Yutuqlar').onclick = achievements;
   el('button', r, 'Ovoz mualliflari').onclick = () => fetch('sounds/CREDITS.txt').then(x => x.text()).then(t => { box.textContent = ''; el('div', box, t).style.whiteSpace = 'pre-line'; el('button', el('div', box), 'Orqaga').onclick = draw; });
   el('button', r, 'Yopish').onclick = () => box.hidden = true;
 }
@@ -4905,6 +4909,34 @@ setInterval(() => {
   if (seen !== uid) { seen = uid; x.D.set(x.D.ref(x.db, 'uzrpcodes/' + myCode()), uid).catch(() => {}); x.D.onDisconnect(ref).remove(); }
   x.D.set(ref, { n: String(me()).slice(0, 40), at: hub ? 'garajda' : 'o‘yinda', t: Date.now() }).catch(() => {});
 }, 10000);
+
+const ACH = [['Birinchi qadam', 'Bitta parking darajasini o‘ting', () => Object.keys(P.park || {}).length >= 1, 300], ['Parking ustasi', '30 ta yulduz yig‘ing', () => Object.values(P.park || {}).reduce((a, b) => a + b, 0) >= 30, 3000],
+  ['Kuryer', '5 ta yuk yetkazing', () => (P.deliv || 0) >= 5, 1500], ['Boy haydovchi', '50 000 pul to‘plang', () => cash >= 50000, 2000], ['Kolleksioner', '4 ta mashinaga ega bo‘ling', () => P.own.length >= 4, 2500], ['Poygachi', '3 ta poygada g‘olib bo‘ling', () => (P.wins || 0) >= 3, 2000]];
+setInterval(() => { ACH.forEach(([n, , ok, pay], i) => { if (!(P.ach ??= {})['a' + i] && ok()) { P.ach['a' + i] = 1; cash += pay; persist(); toast(`Yutuq: ${n} +${fmt(pay)}`, 'gold'); } }); }, 3000);
+function achievements() {
+  box.textContent = '';
+  ACH.forEach(([n, d, , pay], i) => el('div', box, `${P.ach?.['a' + i] ? '★' : '☆'} ${n}: ${d} (${fmt(pay)})`));
+  el('button', el('div', box), 'Orqaga').onclick = draw;
+}
+let job2 = null;
+const mark = new T.Mesh(new T.CylinderGeometry(3, 3, 12, 20, 1, true), new T.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: .35, side: 2, depthWrite: false }));
+mark.visible = false; scene.add(mark);
+function deliver() {
+  box.hidden = true; if (lv) return say('Avval parking darajasini tugating', 'warn');
+  for (let i = 0; i < 60; i++) {
+    const a = Math.random() * 6.28, d = 40 + Math.random() * 90, x = S.x + Math.sin(a) * d, z = S.z + Math.cos(a) * d, y = groundAt(x, z, (S.y || 0) + 6);
+    if (y == null) continue;
+    job2 = { x, z, dmg, pay: Math.round(200 + d * 5) }; mark.position.set(x, y + 6, z); mark.visible = true; bar.hidden = false; return toast('Yukni sariq belgiga buzmasdan olib boring', 'good');
+  }
+  say('Manzil topilmadi, boshqa joyda urinib ko‘ring', 'warn');
+}
+setInterval(() => {
+  if (!job2) return;
+  if (hub) { job2 = null; mark.visible = false; return; }
+  const d = Math.hypot(S.x - job2.x, S.z - job2.z), pay = Math.max(0, Math.round(job2.pay * (1 - Math.max(0, dmg - job2.dmg) / 40)));
+  bar.hidden = false; bar.textContent = `Yetkazish · ${Math.round(d)} m · haq ${fmt(pay)}`;
+  if (d < 4 && Math.abs(speed) < 1) { cash += pay; if (pay) P.deliv = (P.deliv || 0) + 1; persist(); toast(pay ? 'Yetkazildi +' + fmt(pay) : 'Yuk sinib qoldi', pay ? 'gold' : 'warn'); job2 = null; mark.visible = false; bar.hidden = true; }
+}, 200);
 btn.onclick = () => { if (edit) { edit = false; btn.textContent = 'Qo‘shimcha'; return; } box.hidden = !box.hidden; draw(); };
 applyX(); placeAll();
 }
@@ -5030,6 +5062,84 @@ let last = performance.now();
     if (b.life <= 0) { scene.remove(b.m); b.m.geometry.dispose(); b.m.material.dispose(); bits.splice(i, 1); }
   }
 })();
+}
+
+// ===== OWNER PANEL =====
+{
+const OWNER = 'sadikovuz08@gmail.com';
+const isOwner = () => { const u = mq?.x?.au.currentUser; return !!u && u.email === OWNER && u.emailVerified; };
+const el = (tag, parent, text = '') => { const e = document.createElement(tag); e.textContent = text; parent.append(e); return e; };
+const ref = path => mq.x.D.ref(mq.x.db, path);
+const act = (fn, ok = 'Bajarildi') => fn().then(() => toast(ok, 'good')).catch(() => say('Ruxsat yo‘q. Yangi qoidalarni qo‘ying', 'warn'));
+const rawPanel = panelA;
+loginAdmin = function () {
+  A.hidden = false; A.className = 'login'; A.textContent = '';
+  const c = el('div', A); c.className = 'acard'; el('h2', c, 'Admin panel'); el('p', c, 'Faqat o‘yin egasi Google orqali kira oladi.');
+  el('button', c, 'Google bilan kirish').onclick = async () => { try { const r = await mq.x.U.signInWithPopup(mq.x.au, new mq.x.U.GoogleAuthProvider()); await loadCloudUser(r.user); isOwner() ? panelA() : say('Bu hisob owner emas', 'warn'); } catch { say('Kirib bo‘lmadi', 'warn'); } };
+  el('button', c, 'Yopish').onclick = closeAdmin;
+};
+panelA = function () {
+  if (!isOwner()) return loginAdmin();
+  rawPanel();
+  const b = el('button', A, 'O‘yinchilar va boshqaruv'); b.onclick = owner;
+  const st = el('button', A, '3D Studio'); st.onclick = () => window.open('studio.html', '_blank'); A.firstChild.after(st);
+  A.firstChild.after(b);
+};
+async function owner() {
+  if (!isOwner()) return;
+  A.textContent = ''; A.className = '';
+  const root = el('div', A); root.id = 'own';
+  const card = t => { const c = el('div', root); c.className = 'acard'; el('h3', c, t); return c; };
+  const input = (c, ph) => { const i = el('input', c); i.placeholder = ph; i.onkeydown = i.onkeyup = e => e.stopPropagation(); return i; };
+  const button = (c, t, f) => el('button', c, t).onclick = f;
+  button(root, '← Orqaga', panelA);
+  const g = card('Hammaga'), text = input(g, 'E’lon matni'), sum = input(g, 'Sovg‘a summasi');
+  button(g, 'E’lon yuborish', () => act(() => mq.x.D.set(ref('uzrpadmin/msg'), { id: Date.now(), text: text.value.slice(0, 200) })));
+  button(g, 'Sovg‘a tarqatish', () => +sum.value > 0 && confirm2(g, () => act(() => mq.x.D.set(ref('uzrpadmin/gift'), { id: Date.now(), sum: +sum.value }))));
+  button(g, 'Texnik tanaffusni yoqish', () => confirm2(g, () => act(() => mq.x.D.set(ref('uzrpadmin/closed'), text.value || 'Texnik ishlar olib borilmoqda'))));
+  button(g, 'Tanaffusni o‘chirish', () => act(() => mq.x.D.remove(ref('uzrpadmin/closed'))));
+  button(g, 'Haftalik turnirni tozalash', () => confirm2(g, () => act(() => mq.x.D.remove(ref('uzrpweek/' + weekKey())))));
+  const list = card('O‘yinchilar'), find = input(list, 'Ism bo‘yicha qidirish'), rows = el('div', list);
+  try {
+    const [bs, on, ban] = await Promise.all(['uzrpboard', 'uzrppresence', 'uzrpban'].map(k => mq.x.D.get(ref(k)).then(x => x.val() || {})));
+    el('p', list, `Jami: ${Object.keys(bs).length} · onlayn: ${Object.values(on).filter(v => Date.now() - v.t < 40000).length}`);
+    const show = () => {
+      rows.textContent = '';
+      Object.entries(bs).filter(([, v]) => v.n.toLowerCase().includes(find.value.toLowerCase())).slice(0, 40).forEach(([id, v]) => {
+        const r = el('div', rows); el('span', r, `${v.n} · ${v.cash} · LVL ${v.lvl}${ban[id] ? ' · BLOK' : ''} `);
+        const n = input(r, 'son');
+        const cmd = type => act(() => mq.x.D.set(ref('uzrpcmd/' + id), { id: Date.now(), type, val: +n.value || 0 }));
+        button(r, '± Pul', () => cmd('cash')); button(r, 'Daraja', () => cmd('lvl'));
+        button(r, ban[id] ? 'Blokdan chiqarish' : 'Bloklash', () => confirm2(r, () => act(() => mq.x.D.set(ref('uzrpban/' + id), ban[id] ? null : true)).then(owner)));
+        button(r, 'Reytingdan o‘chirish', () => confirm2(r, () => act(() => mq.x.D.remove(ref('uzrpboard/' + id))).then(owner)));
+      });
+    };
+    find.oninput = show; show();
+  } catch { el('p', list, 'O‘qib bo‘lmadi: yangi baza qoidalarini qo‘ying.'); }
+}
+const weekKey = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.toLocaleDateString('sv'); };
+function confirm2(parent, yes) { const b = el('button', parent, 'Tasdiqlaysizmi? Ha'); b.onclick = () => { b.remove(); yes(); }; setTimeout(() => b.remove(), 4000); }
+// o'yinchi tomoni
+const veil = el('div', document.body); veil.id = 'veil'; veil.hidden = true;
+let joined = null, closed = '', banned = false;
+const paintVeil = () => { const t = banned ? 'Hisobingiz bloklangan' : !isOwner() && location.hash !== '#up-admin' ? closed : ''; veil.textContent = t; veil.hidden = !t; };
+setInterval(() => {
+  const x = mq?.x, u = x?.au.currentUser; if (!x || !u || joined === u.uid) return paintVeil();
+  if (u.uid !== uid && !u.isAnonymous) return;
+  joined = u.uid;
+  const on = (path, f) => x.D.onValue(ref(path), sn => f(sn.val()), () => {});
+  on('uzrpadmin/msg', v => { if (v && v.id > (+localStorage.getItem('uzrp-msg') || 0) && Date.now() - v.id < 864e5) { localStorage.setItem('uzrp-msg', v.id); toast(v.text, 'gold'); } });
+  on('uzrpadmin/closed', v => { closed = v || ''; paintVeil(); });
+  if (u.isAnonymous) return;
+  on('uzrpadmin/gift', v => { if (v && v.id > (P.gift || 0) && Date.now() - v.id < 864e5) { P.gift = v.id; cash += v.sum; persist(); toast('Sovg‘a: +' + fmt(v.sum), 'gold'); } });
+  on('uzrpban/' + u.uid, v => { banned = !!v; paintVeil(); });
+  on('uzrpcmd/' + u.uid, v => {
+    if (!v || v.id <= (P.cmd || 0)) return;
+    P.cmd = v.id; if (v.type === 'cash') cash = Math.max(0, cash + v.val); if (v.type === 'lvl' && v.val > 0) P.lvl = v.val;
+    persist(); toast('Administrator hisobingizni yangiladi', 'good'); x.D.remove(ref('uzrpcmd/' + u.uid)).catch(() => {});
+  });
+}, 2000);
+if (location.hash === '#up-admin') setTimeout(() => isOwner() ? panelA() : loginAdmin(), 3000);
 }
 </script>
 <script>

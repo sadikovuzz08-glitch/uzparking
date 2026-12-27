@@ -10,3 +10,5 @@ click: pacomav, CC0
 coin: public domain
 menu musiqasi (Penguin Party): Magne Djupvik, CC BY-SA 3.0+
 drive musiqasi (Snowy): Chris Leutwyler (Krobonil), CC BY-SA
+crash2, crash3: The Audio Monkey, CC BY-SA 4.0
+metal_clang: dADDoiT, Mike Koenig, M. Gagnon, CC BY 3.0
