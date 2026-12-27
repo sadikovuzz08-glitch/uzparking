@@ -36,6 +36,12 @@ Limitli mashinalarda P.own indeks bo‘yicha; uzrpconfig/cars yozuvini bazadan q
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0d10">
 <style>
 :root{
   --bg:#080c12;
@@ -656,6 +662,25 @@ body.chatOpen #chatWrap{display:flex}
 #auth{position:fixed;inset:0;z-index:100;background:#000b;display:flex;align-items:center;justify-content:center}
 #auth>div{width:min(340px,90vw);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:8px;background:#12171b;border:2px solid #19c3ad;border-radius:10px;padding:16px;color:#fff}
 #auth h2,#auth p{margin:0;text-align:center}#auth input,#auth button{font:inherit;padding:10px;border-radius:6px;user-select:text}
+#splash{position:fixed;inset:0;z-index:200;background:#0b0d10;color:#fff;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center}
+#splash h1{margin:0;font-size:clamp(30px,8vw,56px)}#splash b{color:#ffd23f}#splash>div{width:min(360px,70vw);height:8px;background:#2c363b;border-radius:4px;overflow:hidden}
+#splash i{display:block;height:100%;width:40%;background:#19c3ad;animation:sp 1.1s ease-in-out infinite alternate}@keyframes sp{to{margin-left:60%}}
+@media (pointer:coarse) and (max-height:520px){#keyHints{display:none!important}
+#hudTL,#hudBL{margin-left:env(safe-area-inset-left)}#hudTR,#hudBR{margin-right:env(safe-area-inset-right)}
+.pedal{min-width:64px;min-height:120px}.actSq,.hudBtn,.miniAct{min-width:44px;min-height:44px}}
+#xBtn{position:fixed;left:12px;top:170px;z-index:30;padding:8px 12px;border-radius:8px;border:2px solid #19c3ad;background:#12171bdd;color:#fff;font:inherit}#xBtn[hidden],#xBox[hidden]{display:none}
+#xBox{position:fixed;z-index:60;left:50%;top:50%;translate:-50% -50%;width:min(460px,92vw);max-height:90vh;overflow:auto;background:#12171b;border:2px solid #19c3ad;border-radius:10px;padding:12px;color:#fff}
+#xBox div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}#xBox span{min-width:130px}#xBox button{font:inherit;padding:9px 12px;border-radius:6px;border:1px solid #2c363b;background:#0b0f12;color:#fff}#xBox button.on{background:#19c3ad;color:#08110f}
+#pkBar{position:fixed;z-index:25;left:50%;top:170px;translate:-50% 0;background:#12171bdd;border:2px solid #ffd23f;border-radius:8px;padding:6px 14px;color:#fff;white-space:nowrap;font-size:13px;pointer-events:none}#pkBar[hidden]{display:none}
+#xBox div.lv{display:grid;grid-template-columns:repeat(6,1fr)}#xBox .lv button{white-space:pre-line;min-height:52px}#xBox button:disabled{opacity:.35}
+#gearBox.lever{position:relative;display:block!important;padding:0!important;height:184px!important;width:134px!important;touch-action:none;background:linear-gradient(160deg,#222b31,#0b0f12)!important;border:2px solid #4a585f!important;border-radius:16px!important}
+#gearBox.lever.A{width:88px!important}#gearBox u{position:absolute;left:20%;right:20%;top:18%;bottom:18%;border-left:5px solid #5d6b72;border-right:5px solid #5d6b72;margin:0 -2px;background:linear-gradient(#5d6b72,#5d6b72) center/100% 5px no-repeat,linear-gradient(#5d6b72,#5d6b72) center/5px 100% no-repeat}
+#gearBox.A u{left:34%;right:auto;width:8px;margin-left:-4px;top:10%;bottom:10%;border:0;background:#5d6b72;border-radius:4px}
+#gearBox span{position:absolute;translate:-50% -50%;font-weight:800;color:#9aa7ad;pointer-events:none}#gearBox span.on{color:#ffd23f}
+#gearBox b{position:absolute;translate:-50% -50%;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff,#aab4ba);border:3px solid #ffd23f;color:#111;box-shadow:0 4px 10px #0009}
+#pedalsUI .pedal{height:160px;min-width:62px;touch-action:none;border-radius:12px;color:#fff}#pedalsUI .pedal[hidden]{display:none}#pedalsUI .clutch{border:2px solid #3b82c4}
+@media(max-height:500px){#gearBox.lever{height:150px!important;width:112px!important}#gearBox.lever.A{width:76px!important}#pedalsUI .pedal{height:128px;min-height:0;min-width:54px}}
+#xBox input{font:inherit;padding:9px;border-radius:6px;user-select:text}
 </style>
 </head>
 <body class="hub">
@@ -846,6 +871,7 @@ body.chatOpen #chatWrap{display:flex}
 <div id="admin" hidden></div>
 <div id="edpad" hidden></div>
 
+<div id="splash"><h1>UZ PARKING <b>RP</b></h1><div><i></i></div><p>O‘yin yuklanmoqda…</p></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as T from 'three';
@@ -1002,25 +1028,86 @@ const SFX = (() => {
     return ctx;
   }
 
+  let mixLow, mixHigh, beat = 0;
+  // 4 silindrli motor: har bir alanga zarbasi alohida chiziladi
+  function motor(hz) {
+    const sr = ctx.sampleRate, buf = ctx.createBuffer(1, sr, sr), d = buf.getChannelData(0), amp = [1, 0.72, 0.9, 0.64];
+    for (let k = 0; k < hz; k++) {
+      const start = Math.floor(k * sr / hz), len = Math.floor(sr / hz * 1.6);
+      for (let i = 0; i < len; i++) {
+        const x = i / sr, env = Math.exp(-x * hz * 3.2) * Math.min(1, i / 30);
+        d[(start + i) % sr] += amp[k % 4] * env * (Math.sin(6.283 * 92 * x) * 0.6 + Math.sin(6.283 * 210 * x) * 0.25 + (Math.random() - 0.5) * 0.35);
+      }
+    }
+    return buf;
+  }
+  // o'zimiz yozgan fon musiqasi (mualliflik muammosi yo'q)
+  function music() {
+    const chords = [[220, 261.6, 329.6], [174.6, 220, 261.6], [130.8, 164.8, 196], [196, 246.9, 293.7]];
+    setInterval(() => {
+      if (hasMusic || !O.sound || document.hidden || localStorage.getItem('uzrp-music') === '0') return;
+      const c = chords[Math.floor(beat / 8) % 4], v = hub ? 1 : 0.4;
+      if (beat % 8 === 0) for (const f of c) tone(f, 2.6, 'triangle', 0.025 * v);
+      if (beat % 2 === 0) tone(c[0] / 2, 0.25, 'sine', 0.09 * v);
+      tone(c[beat % 3] * 2, 0.16, 'sine', 0.022 * v);
+      beat++;
+    }, 340);
+  }
+  addEventListener('pointerdown', () => startLoops());
+  addEventListener('keydown', () => startLoops());
+
+  // haqiqiy yozuvlar (SuperTuxKart, ochiq litsenziya). Fayl bo'lmasa sintez ovozi qoladi
+  let hasMusic = false;
+  async function samples(tSrc, nSrc) {
+    const load = n => fetch(`sounds/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(d => ctx.decodeAudioData(d)).catch(() => null);
+    const gain = (v, to = master) => { const g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; };
+    const loop = (buf, to) => { const n = ctx.createBufferSource(); n.buffer = buf; n.loop = true; n.connect(to); n.start(); return n; };
+    const names = ['horn', 'crash', 'coin', 'click', 'crank', 'skid', 'nitro', 'rain', 'menu', 'drive'];
+    const B = Object.fromEntries((await Promise.all(names.map(load))).map((b, i) => [names[i], b]));
+    for (const [method, name, vol] of [['horn', 'horn', .9], ['crash', 'crash', 1], ['coin', 'coin', .6], ['click', 'click', .5], ['startCrank', 'crank', .7]]) {
+      if (B[name]) SFX[method] = () => { if (!O.sound) return; const n = ctx.createBufferSource(); n.buffer = B[name]; n.connect(gain(vol)); n.start(); };
+    }
+    if (B.skid) { tSrc.disconnect(); loop(B.skid, gain(8, tireGain)); }
+    if (B.nitro) { nSrc.disconnect(); loop(B.nitro, gain(6, nosGain)); }
+    const rain = gain(0), menu = gain(0), drive = gain(0);
+    if (B.rain) loop(B.rain, rain);
+    if (B.menu) loop(B.menu, menu);
+    if (B.drive) loop(B.drive, drive);
+    hasMusic = !!(B.menu && B.drive);
+    setInterval(() => {
+      const live = O.sound && !document.hidden, mus = live && localStorage.getItem('uzrp-music') !== '0', t = ctx.currentTime;
+      menu.gain.setTargetAtTime(mus && hub ? .35 : 0, t, .4);
+      drive.gain.setTargetAtTime(mus && !hub ? .16 : 0, t, .4);
+      rain.gain.setTargetAtTime(live && !hub && (localStorage.getItem('uzrp-extra') || '').includes('Yomg‘ir') ? .5 : 0, t, .4);
+    }, 300);
+  }
+
   function startLoops() {
     if (started || !ensure()) return;
     started = true;
     // Engine synth
-    engOsc1 = ctx.createOscillator();
-    engOsc2 = ctx.createOscillator();
-    engOsc1.type = 'sawtooth';
-    engOsc2.type = 'triangle';
+    engOsc1 = ctx.createBufferSource(); engOsc2 = ctx.createBufferSource();
+    engOsc1.buffer = motor(40); engOsc2.buffer = motor(148);
+    engOsc1.loop = engOsc2.loop = true;
+    mixLow = ctx.createGain(); mixHigh = ctx.createGain(); mixHigh.gain.value = 0;
     engFilt = ctx.createBiquadFilter();
     engFilt.type = 'lowpass';
     engFilt.frequency.value = 240;
     engGain = ctx.createGain();
     engGain.gain.value = 0.0001;
-    engOsc1.connect(engFilt);
-    engOsc2.connect(engFilt);
+    engOsc1.connect(mixLow).connect(engFilt);
+    engOsc2.connect(mixHigh).connect(engFilt);
     engFilt.connect(engGain);
     engGain.connect(master);
     engOsc1.start();
     engOsc2.start();
+    // ixtiyoriy haqiqiy yozuv: sounds/engine.mp3 bo'lsa, sintez o'rniga shu ishlaydi
+    ['sounds/engine.mp3'].reduce((q, f) => q.catch(() => fetch(f).then(r => r.ok ? r.arrayBuffer() : Promise.reject())), Promise.reject()).then(d => ctx.decodeAudioData(d)).then(buf => {
+      const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(mixLow); src.start();
+      engOsc1.disconnect(); engOsc2.disconnect(); engOsc1 = src; engOsc2 = ctx.createBufferSource(); mixLow.disconnect(); mixLow = ctx.createGain(); src.disconnect(); src.connect(engFilt);
+    }).catch(() => {});
+    music();
+    samples(tSrc, nSrc);
 
     // Tire screech loop
     const tSrc = ctx.createBufferSource();
@@ -1053,11 +1140,12 @@ const SFX = (() => {
     if (!started) startLoops();
     if (!started) return;
     const t = ctx.currentTime;
-    const f = active ? 36 + (rpmVal / 7000) * 115 : 0;
-    engOsc1.frequency.setTargetAtTime(Math.max(24, f), t, 0.04);
-    engOsc2.frequency.setTargetAtTime(Math.max(12, f * 0.5), t, 0.04);
-    engFilt.frequency.setTargetAtTime(active ? 180 + (rpmVal / 7000) * 900 + gasVal * 320 : 120, t, 0.05);
-    engGain.gain.setTargetAtTime(active ? 0.045 + gasVal * 0.045 : 0.0001, t, 0.06);
+    const mix = clamp((rpmVal - 1800) / 3200, 0, 1);
+    engOsc1.playbackRate.setTargetAtTime(clamp(rpmVal / 1200, 0.6, 3.5), t, 0.05);
+    engOsc2.playbackRate.setTargetAtTime(clamp(rpmVal / 4440, 0.4, 1.7), t, 0.05);
+    mixLow.gain.setTargetAtTime(1 - mix, t, 0.08); mixHigh.gain.setTargetAtTime(mix, t, 0.08);
+    engFilt.frequency.setTargetAtTime(active ? 700 + (rpmVal / 7000) * 2600 + gasVal * 1400 : 300, t, 0.05);
+    engGain.gain.setTargetAtTime(active ? 0.16 + gasVal * 0.14 : 0.0001, t, 0.06);
     tireGain.gain.setTargetAtTime(active ? clamp(driftIntensity * 0.065, 0.0001, 0.07) : 0.0001, t, 0.05);
     nosGain.gain.setTargetAtTime(active && nosActive ? 0.095 : 0.0001, t, 0.04);
   }
@@ -1881,12 +1969,17 @@ addEventListener('blur', clearInputs);
 
 function shift(g) {
   if (g === gear) return;
+  if (mode === 'A' && gear === 'P' && val('brake') < .2) return say('P dan chiqish uchun tormozni bosing', 'warn');
   if (mode === 'M' && on && g !== 'N' && val('clutch') < 0.75) return say('Avval nuftani oxirigacha bosing', 'warn');
   if ((g === 'R' && speed > 1.8) || (g === 'P' && Math.abs(speed) > 1.5) || (!'RNP'.includes(g) && speed < -1.8)) return say('Avval to‘xtang', 'warn');
   gear = g; handT = 0.8; SFX.click();
 }
 
 function toggleEngine(forceOn = null) {
+  if (!on && forceOn !== false) {
+    if (mode === 'A' && gear !== 'P' && gear !== 'N') return say('P yoki N ga qo‘ying', 'warn');
+    if (mode === 'M' && gear !== 'N' && val('clutch') < .75) return say('Nuftani bosing yoki N ga qo‘ying', 'warn');
+  }
   const next = forceOn !== null ? forceOn : !on;
   if (!next) { on = false; SFX.click(); return; }
   if (mode === 'A' && gear !== 'P' && gear !== 'N') gear = 'N';
@@ -1897,8 +1990,8 @@ function toggleEngine(forceOn = null) {
 function setMode(m, soft = false) {
   mode = m;
   if (!soft) {
-    gear = m === 'A' ? 'D' : 'N';
-    on = (m === 'A' && O.autoStart);
+    gear = m === 'A' ? 'P' : 'N';
+    on = false;
     if (on) SFX.startCrank();
     speed = vx = vz = 0;
   } else {
@@ -2001,7 +2094,7 @@ function bankDrift(crashed = false) {
 function drive(dt, maxSpd) {
   // Oson Start: Avtomat rejimda gaz bossa motor avtomatik yoqilib D ga o'tadi
   const rawGas = (keys.up || touch.up) ? 1 : 0;
-  if (O.autoStart && mode === 'A' && rawGas > 0 && (!on || gear === 'P')) {
+  if (false && mode === 'A' && rawGas > 0 && (!on || gear === 'P')) {
     if (!on) { on = true; SFX.startCrank(); }
     if (gear === 'P' || gear === 'N') gear = 'D';
   }
@@ -2010,8 +2103,8 @@ function drive(dt, maxSpd) {
     let held3d = 0;
     for (const p of camPointers.values()) if (p.pedal === n) held3d = Math.max(held3d, clamp((p.y0 - p.y) / 120, 0, 1));
     const mapName = { gas: 'up', brake: 'down', clutch: 'clutch' }[n];
-    const t = (keys[mapName] || touch[mapName]) ? 1 : held3d;
-    const rate = t > ped[n].v ? (n === 'gas' ? 7 : 10) : (n === 'clutch' ? 2.2 : 8);
+    const t = keys[mapName] ? 1 : touch[mapName] ? (touch[mapName + 'V'] ?? 1) : held3d;
+    const rate = touch[mapName + 'V'] !== undefined && touch[mapName] ? 20 : t > ped[n].v ? 1.2 : n === 'clutch' ? 1.6 : 5;
     ped[n].v += clamp(t - ped[n].v, -rate * dt, rate * dt);
   }
 
@@ -2837,6 +2930,7 @@ function openLogin() {
     <input type="email" placeholder="Email" autocomplete="email"><input type="password" placeholder="Parol (kamida 6 belgi)" autocomplete="current-password">
     <button class="primary" data-a="in">Kirish</button><button data-a="up">Ro‘yxatdan o‘tish</button><button data-a="reset">Parolni unutdim</button><button data-a="close">Yopish</button><p></p></div>`;
   document.body.append(o);
+  if (window.Capacitor) o.querySelector('[data-a=google]').remove();
   o.onkeydown = o.onkeyup = e => e.stopPropagation();
   const [mail, pass] = o.querySelectorAll('input'), msg = o.querySelector('p');
   o.onclick = async e => {
@@ -3853,7 +3947,6 @@ function drawSettings() {
 
   if (setTab === 'Boshqaruv') {
     addToggle('Tugmalar bilan burilish (Strelkalar)', 'Yoqilsa dumaloq rul o‘rniga ◀ ▶ tugmalar chiqadi', 'arrows');
-    addToggle('Oson Start (Avtomat)', 'Gaz bosilganda motor o‘zi yoqilib D ga o‘tadi', 'autoStart');
     addRange('Rul sezgirligi', 'sens');
     addRange('Rulning markazga qaytishi', 'ret');
 
@@ -4618,6 +4711,348 @@ async function boot() {
 }
 boot();
 window.game = { S, P, pick, get ready() { return ready; }, slotInfo, openHubSheet };
+
+// yuklanish ekrani: birinchi mashina tayyor bo‘lguncha (ko‘pi bilan 20 s)
+{const done=()=>document.getElementById('splash')?.remove();setTimeout(done,20000);if(typeof load==='function')Promise.resolve(load(S.car||0)).finally(done);else done()}
+
+// ===== QO'SHIMCHA: rul egish, tugmalarni ko'chirish, vibratsiya, grafika, ob-havo, foto =====
+{
+const X = { gyro: 0, vib: 1, gfx: 'O‘rta', sky: 'Kunduz', ...JSON.parse(localStorage.getItem('uzrp-extra') || '{}') };
+const pos = JSON.parse(localStorage.getItem('uzrp-layout') || '{}');
+const keep = () => localStorage.setItem('uzrp-extra', JSON.stringify(X));
+const el = (tag, parent, text = '') => { const e = document.createElement(tag); e.textContent = text; parent.append(e); return e; };
+const btn = el('button', document.body, 'Qo‘shimcha'); btn.id = 'xBtn';
+const box = el('div', document.body); box.id = 'xBox'; box.hidden = true;
+let edit = false, drag = null;
+
+// ob-havo zarralari
+const N = 900, pts = new Float32Array(N * 3).map((_, i) => i % 3 === 1 ? Math.random() * 20 : Math.random() * 40 - 20);
+const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pts, 3));
+const fall = new T.Points(geo, new T.PointsMaterial({ color: 0xffffff, size: .12, transparent: true, opacity: .8 }));
+fall.frustumCulled = false; fall.visible = false; scene.add(fall);
+(function weather() {
+  requestAnimationFrame(weather);
+  fall.visible = !hub && (X.sky === 'Qor' || X.sky === 'Yomg‘ir'); if (!fall.visible) return;
+  const v = X.sky === 'Qor' ? .05 : .45;
+  for (let i = 1; i < N * 3; i += 3) pts[i] = pts[i] < 0 ? 20 : pts[i] - v;
+  fall.position.set(cam.position.x, cam.position.y - 8, cam.position.z); geo.attributes.position.needsUpdate = true;
+})();
+function applyX() {
+  R.setPixelRatio({ 'Past': .7, 'O‘rta': 1, 'Yuqori': Math.min(devicePixelRatio, 2) }[X.gfx]);
+  R.setSize(innerWidth, innerHeight);
+  R.domElement.style.filter = X.sky === 'Tun' ? 'brightness(.45) saturate(.8)' : X.sky === 'Yomg‘ir' ? 'brightness(.75)' : '';
+  fall.material.size = X.sky === 'Qor' ? .16 : .08;
+}
+function placeAll() { for (const id of ['hudTL', 'hudTR', 'hudBL', 'hudBR']) if ($(id)) $(id).style.translate = pos[id] ? pos[id][0] + 'px ' + pos[id][1] + 'px' : ''; }
+
+// tugmalarni ko'chirish
+for (const id of ['hudTL', 'hudTR', 'hudBL', 'hudBR']) {
+  const h = $(id); if (!h) continue;
+  h.addEventListener('pointerdown', e => { if (!edit) return; e.preventDefault(); e.stopPropagation(); const p = pos[id] || [0, 0]; drag = { id, x: e.clientX - p[0], y: e.clientY - p[1] }; }, true);
+  h.addEventListener('click', e => { if (edit) { e.preventDefault(); e.stopPropagation(); } }, true);
+}
+addEventListener('pointermove', e => { if (drag) { pos[drag.id] = [e.clientX - drag.x, e.clientY - drag.y]; placeAll(); } });
+addEventListener('pointerup', () => { if (drag) { drag = null; localStorage.setItem('uzrp-layout', JSON.stringify(pos)); } });
+
+// telefonni egib boshqarish
+let tilted = false;
+addEventListener('deviceorientation', e => {
+  if (!X.gyro || hub || e.beta === null) { if (tilted) { touch.left = touch.right = 0; tilted = false; } return; }
+  const a = screen.orientation?.angle === 270 ? -e.beta : e.beta;
+  touch.left = a < -8 ? 1 : 0; touch.right = a > 8 ? 1 : 0; tilted = true;
+});
+
+// vibratsiya
+let lastD = dmg, lastG = gear, lastN = false;
+setInterval(() => {
+  if (X.vib && !hub) { if (dmg > lastD + 1) navigator.vibrate?.(120); else if (gear !== lastG || (nosOn && !lastN)) navigator.vibrate?.(30); }
+  if (!hub && gear !== lastG) SFX.click();
+  lastD = dmg; lastG = gear; lastN = nosOn;
+  btn.hidden = hub && !edit; if (hub) box.hidden = true;
+}, 150);
+addEventListener('offline', () => toast('Internet uzildi. Online o‘yin to‘xtadi', 'warn'));
+addEventListener('online', () => toast('Internet qaytdi', 'good'));
+
+function photo() {
+  R.render(scene, cam);
+  R.domElement.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'uzparking.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
+}
+function draw() {
+  box.textContent = '';
+  const row = (name, list, cur, set) => { const r = el('div', box); el('span', r, name); for (const [t, v] of list) { const b = el('button', r, t); if (v === cur) b.className = 'on'; b.onclick = () => { set(v); keep(); applyX(); draw(); }; } };
+  row('Egib boshqarish', [['Yoq', 1], ['O‘chiq', 0]], X.gyro, async v => { if (v) await window.DeviceOrientationEvent?.requestPermission?.().catch(() => {}); X.gyro = v; keep(); });
+  row('Musiqa', [['Yoq', '1'], ['O‘chiq', '0']], localStorage.getItem('uzrp-music') || '1', v => localStorage.setItem('uzrp-music', v));
+  row('Vibratsiya', [['Yoq', 1], ['O‘chiq', 0]], X.vib, v => X.vib = v);
+  row('Grafika', ['Past', 'O‘rta', 'Yuqori'].map(v => [v, v]), X.gfx, v => X.gfx = v);
+  row('Ob-havo', ['Kunduz', 'Tun', 'Yomg‘ir', 'Qor'].map(v => [v, v]), X.sky, v => X.sky = v);
+  const r = el('div', box);
+  el('button', r, 'Tugmalarni ko‘chirish').onclick = () => { edit = true; box.hidden = true; btn.textContent = 'Tayyor'; toast('Tugma guruhlarini suring, so‘ng “Tayyor”ni bosing', 'good'); };
+  el('button', r, 'Joyini tiklash').onclick = () => { for (const k in pos) delete pos[k]; localStorage.removeItem('uzrp-layout'); placeAll(); };
+  if (!window.Capacitor) el('button', r, 'Rasmga olish').onclick = () => { box.hidden = true; photo(); };
+  el('button', r, 'Parking darajalari').onclick = levels;
+  el('button', r, 'Do‘stlar').onclick = friends;
+  el('button', r, 'Turnir').onclick = tourney;
+  el('button', r, 'Ovoz mualliflari').onclick = () => fetch('sounds/CREDITS.txt').then(x => x.text()).then(t => { box.textContent = ''; el('div', box, t).style.whiteSpace = 'pre-line'; el('button', el('div', box), 'Orqaga').onclick = draw; });
+  el('button', r, 'Yopish').onclick = () => box.hidden = true;
+}
+
+// ===== PARKING DARAJALARI: 30 ta, 3 yulduz =====
+const lot = new T.Group(); scene.add(lot);
+const bar = el('div', document.body); bar.id = 'pkBar'; bar.hidden = true;
+let lv = null;
+const stars = n => P.park?.['l' + n] || 0;
+const block = (w, h, d, color, x, y, z) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color })); m.position.set(x, y, z); lot.add(m); return m; };
+function stopPark() { lv = null; lot.clear(); bar.hidden = true; }
+function startPark(n) {
+  stopPark(); box.hidden = true;
+  const k = S.size / 100, y0 = S.y || 0, f = [Math.sin(S.a), Math.cos(S.a)], r = [f[1], -f[0]];
+  const dist = 10 + n * .9, side = (n % 2 ? 1 : -1) * Math.min(n * .5, 9);
+  let spot = null;
+  for (const [a, b] of [[1, 1], [1, -1], [.7, 1], [.7, -1], [.5, 0]]) {
+    const x = S.x + f[0] * dist * a + r[0] * side * b, z = S.z + f[1] * dist * a + r[1] * side * b;
+    const y = groundAt(x, z, y0 + 4);
+    if (y != null && Math.abs(y - y0) < 1.5 && !wallHit(new T.Vector3(S.x, y0 + .8, S.z), new T.Vector3(x, y + .8, z))) { spot = { x, y, z }; break; }
+  }
+  if (!spot) return say('Bu yerda joy tor. Ochiqroq joyga o‘tib qayta bosing', 'warn');
+  const turn = n > 10 && n % 3 === 0 ? Math.PI / 2 : 0, a = S.a + turn, w = (3.4 - n * .035) * k, len = 5.8 * k;
+  const u = [Math.sin(a), Math.cos(a)], v = [u[1], -u[0]];
+  const at = (side_, along) => [spot.x + v[0] * side_ + u[0] * along, spot.z + v[1] * side_ + u[1] * along];
+  for (const sg of [-1, 1]) { const [x, z] = at(sg * w / 2, 0); block(.15, .05, len, 0xffd23f, x, spot.y + .05, z).rotation.y = a; }
+  const cones = [];
+  if (n > 3) for (const sg of [-1, 1]) for (const al of n > 15 ? [-len / 2, 0, len / 2] : [-len / 2, len / 2]) {
+    const [x, z] = at(sg * (w / 2 + .25), al); cones.push({ x, z, m: block(.3, .7, .3, 0xff7a1a, x, spot.y + .35, z), hit: false });
+  }
+  lv = { n, ...spot, a, k, w, cones, hits: 0, t: 0, still: 0, dmg, limit: 25 + n * 1.5 };
+  bar.hidden = false;
+  if (n === 1) toast('Motorni yoqing, D ni tanlang va sariq chiziqlar orasiga kirib to‘xtang', 'good');
+}
+setInterval(() => {
+  if (!lv) return;
+  if (hub) return stopPark();
+  lv.t += .1;
+  const dx = S.x - lv.x, dz = S.z - lv.z, d = Math.hypot(dx, dz), across = Math.abs(dx * Math.cos(lv.a) - dz * Math.sin(lv.a));
+  for (const c of lv.cones) if (!c.hit && Math.hypot(S.x - c.x, S.z - c.z) < 1.2 * lv.k) { c.hit = true; c.m.material.color.set(0xe0453a); lv.hits++; }
+  const inside = d < 1.3 * lv.k && across < lv.w * .25 && Math.abs(Math.cos(S.a - lv.a)) > .95;
+  lv.still = inside && Math.abs(speed) < .3 ? lv.still + .1 : 0;
+  bar.textContent = `${lv.n}-daraja · ${Math.round(d)} m · ${Math.ceil(lv.t)} / ${Math.round(lv.limit)} s · konus: ${lv.hits}` + (inside ? ' · To‘xtab turing' : '');
+  if (lv.still < 1) return;
+  const got = 1 + (lv.hits === 0 && dmg <= lv.dmg ? 1 : 0) + (lv.t <= lv.limit ? 1 : 0), old = stars(lv.n);
+  const pay = Math.max(0, got - old) * (100 + lv.n * 20);
+  (P.park ??= {})['l' + lv.n] = Math.max(got, old); cash += pay; persist();
+  window.onPark?.(lv.n, got, lv.t, lv.limit);
+  toast(`${lv.n}-daraja: ${'★'.repeat(got)}${'☆'.repeat(3 - got)}  +${fmt(pay)}`, 'gold'); stopPark();
+}, 100);
+function levels() {
+  box.textContent = '';
+  const r = el('div', box); r.className = 'lv';
+  for (let n = 1; n <= 30; n++) { const b = el('button', r, n + '\n' + '★'.repeat(stars(n))); b.disabled = n > 1 && !stars(n - 1); b.onclick = () => startPark(n); }
+  const f = el('div', box);
+  if (lv) el('button', f, 'Darajani bekor qilish').onclick = () => { stopPark(); box.hidden = true; };
+  el('button', f, 'Orqaga').onclick = draw;
+}
+
+// ===== DO'STLAR VA HAFTALIK TURNIR =====
+let stopLive = [];
+const unlive = () => { stopLive.forEach(f => f()); stopLive = []; };
+const weekId = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.toLocaleDateString('sv'); };
+const myCode = () => uid.slice(0, 8);
+function panel(title, back) {
+  unlive(); box.textContent = '';
+  if (!isReal() || !uid) { el('div', box, 'Bu bo‘lim uchun hisobga kiring.'); const r = el('div', box); el('button', r, 'Kirish').onclick = () => { box.hidden = true; openLogin(); }; el('button', r, 'Orqaga').onclick = draw; return false; }
+  el('div', box, title); return true;
+}
+const live = (path, fn) => { const x = mq.x; stopLive.push(x.D.onValue(x.D.ref(x.db, path), sn => fn(sn.val()), () => say('Ruxsat yo‘q: yangi baza qoidalarini qo‘ying', 'warn'))); };
+function friends() {
+  if (!panel('Do‘stlar · sizning kodingiz: ' + myCode())) return;
+  const add = el('div', box), inp = el('input', add); inp.placeholder = 'Do‘st kodi'; inp.maxLength = 8;
+  inp.onkeydown = inp.onkeyup = e => e.stopPropagation();
+  el('button', add, 'Qo‘shish').onclick = async () => {
+    const code = inp.value.trim(), x = mq.x; if (!/^\w{8}$/.test(code) || code === myCode()) return say('Kod noto‘g‘ri', 'warn');
+    try { const id = (await x.D.get(x.D.ref(x.db, 'uzrpcodes/' + code))).val(); if (!id) return say('Bunday kod topilmadi', 'warn'); (P.friends ??= {})[id] = code; persist(); friends(); }
+    catch { say('Ulanib bo‘lmadi', 'warn'); }
+  };
+  const ids = Object.keys(P.friends || {}); if (!ids.length) el('div', box, 'Kodingizni do‘stingizga yuboring yoki uning kodini yozing.');
+  for (const id of ids) {
+    const r = el('div', box), name = el('span', r, P.friends[id]);
+    el('button', r, 'O‘chirish').onclick = () => { delete P.friends[id]; persist(); friends(); };
+    live('uzrppresence/' + id, v => name.textContent = v && Date.now() - v.t < 40000 ? `● ${v.n} · ${v.at}` : `○ ${v?.n || P.friends[id] || ''} · oflayn`);
+  }
+  el('button', el('div', box), 'Orqaga').onclick = () => { unlive(); draw(); };
+}
+function tourney() {
+  if (!panel('Haftalik turnir: parking ochkolari (har dushanba yangilanadi)')) return;
+  const list = el('div', box); list.style.display = 'block';
+  live('uzrpweek/' + weekId(), v => {
+    list.textContent = '';
+    const top = Object.entries(v || {}).sort((a, b) => b[1].score - a[1].score).slice(0, 10);
+    if (!top.length) el('div', list, 'Hali natija yo‘q. Parking darajasini o‘ting.');
+    top.forEach(([id, r], i) => el('div', list, `${i + 1}. ${r.n}${id === uid ? ' (siz)' : ''} · ${r.score}`));
+  });
+  el('button', el('div', box), 'Orqaga').onclick = () => { unlive(); draw(); };
+}
+window.onPark = (n, got, t, limit) => {
+  if (P.week?.id !== weekId()) P.week = { id: weekId(), best: {} };
+  P.week.best ||= {};
+  P.week.best['l' + n] = Math.max(P.week.best['l' + n] || 0, got * 100 + Math.max(0, Math.round(limit - t)));
+  persist();
+  if (isReal() && uid) mq.x.D.set(mq.x.D.ref(mq.x.db, `uzrpweek/${weekId()}/${uid}`), { n: String(me()).slice(0, 40), score: Object.values(P.week.best).reduce((a, b) => a + b, 0) }).catch(() => say('Turnirga yozilmadi', 'warn'));
+};
+let seen = null;
+setInterval(() => {
+  if (box.hidden) unlive();
+  const x = mq?.x; if (!x || !isReal() || !uid) return;
+  const ref = x.D.ref(x.db, 'uzrppresence/' + uid);
+  if (seen !== uid) { seen = uid; x.D.set(x.D.ref(x.db, 'uzrpcodes/' + myCode()), uid).catch(() => {}); x.D.onDisconnect(ref).remove(); }
+  x.D.set(ref, { n: String(me()).slice(0, 40), at: hub ? 'garajda' : 'o‘yinda', t: Date.now() }).catch(() => {});
+}, 10000);
+btn.onclick = () => { if (edit) { edit = false; btn.textContent = 'Qo‘shimcha'; return; } box.hidden = !box.hidden; draw(); };
+applyX(); placeAll();
+}
+
+// ===== ESKI MEXANIKA: suriladigan korobka va bosim sezadigan pedallar =====
+{
+const POS = { A: { P: [50, 12], R: [50, 37], N: [50, 63], D: [50, 88] }, M: { 1: [20, 18], 3: [50, 18], 5: [80, 18], N: [50, 50], 2: [20, 82], 4: [50, 82], R: [80, 82] } };
+const gb = $('gearBox'); let kind = null, knob, col = 50, held = false;
+const spot = (x, y) => { knob.style.left = x + '%'; knob.style.top = y + '%'; };
+buildGearBox = function () {
+  if (kind !== mode) {
+    kind = mode; gb.className = 'lever ' + mode;
+    gb.innerHTML = '<u></u>' + Object.entries(POS[mode]).map(([g, [x, y]]) => `<span data-g="${g}" style="left:${mode === 'A' ? 74 : x}%;top:${mode === 'M' && g !== 'N' ? (y < 50 ? y - 11 : y + 11) : y}%">${g}</span>`).join('') + '<b></b>';
+    knob = gb.querySelector('b');
+  }
+  for (const n of gb.querySelectorAll('span')) n.classList.toggle('on', n.dataset.g === gear);
+  if (!held) { const [x, y] = POS[mode][gear] || POS[mode].N; col = x; spot(mode === 'A' ? 34 : x, y); knob.textContent = gear; }
+};
+function move(e) {
+  const r = gb.getBoundingClientRect(), x = clamp((e.clientX - r.left) / r.width * 100, 20, 80), y = clamp((e.clientY - r.top) / r.height * 100, 12, 88);
+  if (mode === 'A') { spot(34, y); const g = Object.keys(POS.A).find(g => Math.abs(POS.A[g][1] - y) < 9); if (g) shift(g); return; }
+  if (Math.abs(y - 50) < 14) { col = [20, 50, 80].reduce((a, b) => Math.abs(b - x) < Math.abs(a - x) ? b : a); spot(x, 50); shift('N'); }
+  else { spot(col, y); if (y < 28 || y > 72) { const g = Object.keys(POS.M).find(g => g !== 'N' && POS.M[g][0] === col && (POS.M[g][1] < 50) === (y < 50)); if (g) shift(g); } }
+}
+gb.onpointerdown = e => { e.preventDefault(); held = true; gb.setPointerCapture(e.pointerId); move(e); };
+gb.onpointermove = e => { if (held) move(e); };
+gb.onpointerup = gb.onpointercancel = gb.onlostpointercapture = () => { held = false; buildGearBox(); };
+
+const clutch = $('hudClutch'); clutch.className = 'pedal clutch'; $('pedalsUI').prepend(clutch); clutch.textContent = 'NUFTA';
+const list = [[clutch, 'clutch', 'clutch', '59,130,196'], [$('btnBrake'), 'down', 'brake', '224,69,58'], [$('btnGas'), 'up', 'gas', '22,217,184']];
+for (const [b, key] of list) {
+  const set = e => { const r = b.getBoundingClientRect(); touch[key + 'V'] = clamp((r.bottom - e.clientY) / r.height * 1.25, .2, 1); };
+  b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); touch[key] = 1; set(e); };
+  b.onpointermove = e => { if (touch[key]) set(e); };
+  b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => { touch[key] = 0; delete touch[key + 'V']; };
+}
+setInterval(() => {
+  if (hub) return;
+  buildGearBox(); clutch.hidden = mode !== 'M';
+  for (const [b, , n, c] of list) b.style.background = `linear-gradient(to top, rgba(${c},.85) ${ped[n].v * 100}%, rgba(${c},.18) ${ped[n].v * 100}%)`;
+}, 60);
+}
+
+// ===== SHIKAST: ezilgan kuzov, qirilish, uchqun, tutun =====
+{
+let ac = null, noise, clips = {}, bent = [], prevD = dmg, prevV = 0, carNo = S.car, lastDent = 0, lastScrape = 0;
+function audio() {
+  if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0);
+  for (let i = 0, g = 0; i < d.length; i++) { if (i % 300 === 0) g = .2 + Math.random() * .8; d[i] = (Math.random() * 2 - 1) * g; }
+  for (const n of ['crash2', 'crash3', 'metal_clang']) fetch(`sounds/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ac.decodeAudioData(b)).then(b => clips[n] = b).catch(() => {});
+}
+addEventListener('pointerdown', audio); addEventListener('keydown', audio);
+function sound(buf, vol, dur, filter) {
+  if (!ac || !buf || !O.sound) return;
+  const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = buf; g.gain.value = vol;
+  let out = n;
+  if (filter) { const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = filter; f.Q.value = 4; n.connect(f); out = f; g.gain.setTargetAtTime(0, ac.currentTime + dur * .6, .08); }
+  out.connect(g).connect(ac.destination); n.start(); if (dur) n.stop(ac.currentTime + dur);
+}
+// uchqun va tutun
+const bits = [];
+function puff(pos, color, size, vel, life) {
+  if (bits.length > 80) return;
+  const m = new T.Mesh(new T.BoxGeometry(size, size, size), new T.MeshBasicMaterial({ color, transparent: true }));
+  m.position.copy(pos); scene.add(m); bits.push({ m, vel, life, max: life });
+}
+const nose = dir => { const k = S.size / 100; return new T.Vector3(S.x + Math.sin(S.a) * dir * 2 * k, (S.y || 0) + .7 * k, S.z + Math.cos(S.a) * dir * 2 * k); };
+function dent(point, power) {
+  car.updateMatrixWorld(true);
+  const centre = new T.Vector3(S.x, (S.y || 0) + .7, S.z), skip = new Set(wheels.map(w => w.o)), R0 = 1.1 * S.size / 100;
+  car.traverse(m => {
+    if (!m.isMesh || m.isSkinnedMesh) return;
+    for (let q = m; q && q !== car; q = q.parent) if (skip.has(q) || /wheel|tire|arm|hand/i.test(q.name)) return;
+    if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+    const ball = m.geometry.boundingSphere.clone().applyMatrix4(m.matrixWorld);
+    if (ball.center.distanceTo(point) > ball.radius + R0) return;
+    if (!m.userData.orig) {
+      const src = m.geometry.attributes.position, arr = new Float32Array(src.count * 3);
+      for (let i = 0; i < src.count; i++) arr.set([src.getX(i), src.getY(i), src.getZ(i)], i * 3);
+      m.userData.orig = m.geometry; m.geometry = m.geometry.clone(); m.geometry.setAttribute('position', new T.BufferAttribute(arr, 3)); bent.push(m);
+    }
+    const at = m.geometry.attributes.position, v = new T.Vector3();
+    for (let i = 0; i < at.count; i++) {
+      v.fromBufferAttribute(at, i).applyMatrix4(m.matrixWorld);
+      const d = v.distanceTo(point); if (d >= R0) continue;
+      const push = power * (1 - d / R0) ** 2 * (.75 + .25 * Math.sin(v.x * 23 + v.z * 31 + v.y * 17));
+      v.addScaledVector(centre.clone().sub(v).normalize(), push);
+      m.worldToLocal(v); at.setXYZ(i, v.x, v.y, v.z);
+    }
+    at.needsUpdate = true; m.geometry.computeVertexNormals(); m.geometry.computeBoundingSphere();
+  });
+}
+function repairBody() { for (const m of bent) { m.geometry.dispose(); m.geometry = m.userData.orig; delete m.userData.orig; } bent = []; }
+// devorga ishqalanish
+const rawCollide = collideWorld;
+collideWorld = function (ox, oz, dt) {
+  const before = speed, res = rawCollide(ox, oz, dt), now = performance.now();
+  if (Math.abs(before) > 1 && Math.abs(before - speed) > Math.abs(before) * .2 && now - lastScrape > 140) {
+    lastScrape = now; sound(noise, .35, .3, 1800 + Math.random() * 1600);
+    const p = nose(Math.sign(before));
+    for (let i = 0; i < 9; i++) puff(p, i % 2 ? 0xffd23f : 0xff8c1a, .06, new T.Vector3((Math.random() - .5) * 5, Math.random() * 3, (Math.random() - .5) * 5), .45);
+  }
+  return res;
+};
+let last = performance.now();
+(function tick() {
+  requestAnimationFrame(tick);
+  const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (S.car !== carNo || (dmg < 1 && bent.length)) { repairBody(); carNo = S.car; }
+  if (!hub && dmg > prevD + 1 && now - lastDent > 300) {
+    lastDent = now; const hit = dmg - prevD;
+    dent(nose(Math.sign(prevV) || 1), Math.min(.45, .08 + hit * .018));
+    sound(clips[hit > 8 ? (Math.random() < .5 ? 'crash2' : 'crash3') : 'metal_clang'], Math.min(1, .4 + hit / 20));
+  }
+  prevD = dmg; prevV = speed;
+  if (!hub && dmg >= 55 && Math.random() < dmg / 500) puff(nose(1), dmg >= 80 ? 0x333333 : 0x999999, .25, new T.Vector3((Math.random() - .5) * .4, 1.2, (Math.random() - .5) * .4), 1.4);
+  if (dmg >= 80 && Math.abs(speed) > 14) speed *= .97;
+  for (let i = bits.length - 1; i >= 0; i--) {
+    const b = bits[i]; b.life -= dt; b.m.position.addScaledVector(b.vel, dt); if (b.max < 1) b.vel.y -= 9 * dt;
+    b.m.material.opacity = Math.max(0, b.life / b.max);
+    if (b.life <= 0) { scene.remove(b.m); b.m.geometry.dispose(); b.m.material.dispose(); bits.splice(i, 1); }
+  }
+})();
+}
+</script>
+<script>
+// birinchi bosishda to'liq ekran (brauzer faqat foydalanuvchi bosganda ruxsat beradi)
+if(!window.Capacitor&&!matchMedia('(display-mode: fullscreen)').matches){
+  const go=()=>{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f||document.fullscreenElement||document.webkitFullscreenElement)return;
+    Promise.resolve(f.call(d)).then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})};
+  addEventListener('pointerup',go,true);
+}
+</script>
+<script>
+// brauzer yorliqlari va o'ng tugmani bloklash
+{const typing=e=>/^(INPUT|TEXTAREA)$/.test(e.target.tagName),stop=e=>e.preventDefault();
+addEventListener('keydown',e=>{
+  if(typing(e)&&(e.ctrlKey||e.metaKey)&&/^Key[ACVXZ]$/.test(e.code))return;
+  if(e.ctrlKey||e.metaKey||e.altKey||/^F\d+$/.test(e.key)||(e.key==='Tab'&&!typing(e)))e.preventDefault();
+},true);
+for(const t of['contextmenu','dragstart'])addEventListener(t,stop,true);
+addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey)e.preventDefault()},{capture:true,passive:false});
+addEventListener('gesturestart',stop,{passive:false});
+for(const t of['mousedown','mouseup','auxclick'])addEventListener(t,e=>{if(e.button>0)e.preventDefault()},true);
+// to'liq ekranda Ctrl+W, Ctrl+T kabilar ham o'yinda qoladi (Chrome/Edge, kompyuter)
+addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)navigator.keyboard?.lock?.().catch(()=>{});else navigator.keyboard?.unlock?.()});}
 </script>
 </body>
 </html>
