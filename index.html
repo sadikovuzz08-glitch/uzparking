@@ -1,4 +1,20 @@
 <!DOCTYPE html>
+<!--
+=== AI UCHUN: BU FAYLNI O‘ZGARTIRISHDAN OLDIN O‘QING ===
+LOYIHA: UzParkingRP, online RP mashina o‘yini (three.js 0.160, bitta index.html, interfeys o‘zbekcha).
+Repo: github.com/sadikovuzz08-glitch/uzparking (GLB modellar repo ildizida). Firebase: boks-63aae (Auth + Realtime DB).
+TUZILISH: asosiy module script ichida bo‘limlar "// =====" sarlavhalari bilan ajratilgan; yangisi oxiriga qo‘shiladi.
+Bazadagi yo‘llar: uzparkingrp (online), uzrpusers (saqlash), uzrpboard (reyting), uzrpconfig (admin), uzrpsold (limit).
+CARS indeksi 0-7 o‘zgarmaydi (P.own shu indeksni saqlaydi); admin qo‘shgan mashinalar 8 dan, yaratilgan vaqti bo‘yicha.
+QOIDA: har o‘zgarishdan keyin pastdagi tarixga sana va qisqa izoh yozing.
+TARIX:
+- 2026-12-26: garaj menyusi, SF shahri, sahro poyga xonalari, pauza, online (Firebase), ZIS-110, telefon HUD.
+- 2026-12-26: ishlar (parking, taksi, YPX, mexanik), avtosalon/tuning, Google saqlash, vazifalar, reyting, sozlamalar, shoxobchalar.
+- 2026-12-26: ko‘rgazma garaj; menyu ochilmaydigan xato tuzatildi; strelkalar; #up-admin panel; Malibu eshigi; Matiz = daewoo_matiz.glb.
+CHEKLOV: admin paroli kodda ko‘rinadi, haqiqiy himoya Firebase Rules (admin UID). Pul brauzerda hisoblanadi.
+Limitli mashinalarda P.own indeks bo‘yicha; uzrpconfig/cars yozuvini bazadan qo‘lda o‘chirmang.
+-->
+
 <html lang="uz">
 <head>
 <meta charset="utf-8">
@@ -105,7 +121,7 @@ h1,h2{margin:0;font-family:'Russo One',system-ui,sans-serif;font-weight:400}h1{f
 #races,#lobby{display:none;flex-direction:column;gap:8px}
 #pause{gap:10px;background:#081015cc;backdrop-filter:blur(8px)}#pause h2{font-size:30px}
 #pause button{width:min(300px,80%);padding:13px;text-align:left;border-left:6px solid #19c3ad}
-.hub>*:not(canvas):not(#menu):not(#msg){display:none!important}#msg{z-index:20}
+.hub>*:not(canvas):not(#menu):not(#msg):not(#admin):not(#load){display:none!important}#msg{z-index:20}
 #race{position:fixed;left:50%;top:112px;transform:translateX(-50%);z-index:7;text-align:center;font:18px 'Russo One',system-ui;text-shadow:0 1px 4px #000;white-space:pre}
 #chat{position:fixed;left:50%;transform:translateX(-50%);bottom:4px;z-index:6;width:230px;font-size:12px;text-shadow:0 1px 2px #000}#chatIn{width:100%;box-sizing:border-box}
 #dash{display:none!important}
@@ -145,17 +161,21 @@ h1{background:linear-gradient(100deg,#fff 30%,#19c3ad 45%,#ffd23f 55%,#fff 70%) 
 #jobs{position:fixed;left:170px;top:8px;z-index:8;max-width:200px}#jm{display:none;flex-direction:column;gap:4px;margin-top:4px;max-height:60vh;overflow:auto}#jm.open{display:flex;animation:inL .3s}#jm button{padding:7px 10px}
 #js{background:#08131acc;border-radius:8px;font-size:12px}#js:not(:empty){padding:5px 8px;margin-top:4px}.ph #jobs{left:106px}.ph.more #jobs{display:none}.ph.port #jobs{left:8px;top:240px}
 #menu{background:none!important}#menu #hub{width:100%!important;height:100%;min-height:0;max-width:none;padding:0!important;display:block;position:relative;pointer-events:none}
-#hub>*{animation:none!important}#top,.pane,#info,#nav{position:absolute;pointer-events:auto;box-sizing:border-box}
+#hub>*{animation:none!important}#top,.pane,#info,#tabs{position:absolute;pointer-events:auto;box-sizing:border-box}
 #top{left:0;right:0;top:0;display:flex;gap:12px;align-items:center;padding:8px 14px;background:linear-gradient(#000c,#0000);pointer-events:none}#top h1{font-size:24px!important}#money{margin-left:auto;background:#000a;padding:5px 14px;border-radius:6px;color:#7dff9b;font-size:18px}
-#nav{left:8px;bottom:8px;display:flex;gap:6px}#nav button{background:#000a;border:0;border-bottom:3px solid #19c3ad;font:15px 'Russo One',system-ui;color:#fff;padding:12px 14px}
+#tabs{left:8px;bottom:8px;display:flex;gap:6px}#tabs button{background:#000a;border:0;border-bottom:3px solid #19c3ad;font:15px 'Russo One',system-ui;color:#fff;padding:12px 14px}
 .pane{display:none;left:8px;bottom:66px;width:min(360px,calc(100% - 16px));max-height:calc(100% - 130px);overflow:auto;flex-direction:column;gap:8px;padding:12px;background:#0b1217ee;border-radius:12px}.pane.open{display:flex;animation:inL .3s!important}
 #ib{display:flex;flex-direction:column;gap:8px}#info{display:none;right:8px;top:60px;width:min(250px,45%);max-height:calc(100% - 130px);overflow:auto;flex-direction:column;gap:8px;padding:12px;background:#0b1217e6;border-radius:12px;border-top:3px solid #ffd23f}
-#pStore #garage{flex-wrap:wrap!important}.ph #nav button{font-size:12px;padding:9px 10px}.ph.port #info{top:auto;bottom:66px;left:8px;right:8px;width:auto;max-height:42%}
-#load{position:fixed;left:50%;bottom:0;translate:-50% 0;z-index:30;width:min(420px,90vw);background:#0b1217f2;border-radius:10px 10px 0 0;padding:7px 12px;font-size:12px;text-align:center}#load[hidden]{display:none}#load i{display:block;height:6px;margin-top:4px;border-radius:3px;background:#19c3ad;transition:width .2s}
+#pStore #garage{flex-wrap:wrap!important}.ph #tabs button{font-size:12px;padding:9px 10px}.ph.port #info{top:auto;bottom:66px;left:8px;right:8px;width:auto;max-height:42%}
+#load{position:fixed;left:50%;bottom:0;translate:-50% 0;z-index:30;width:min(420px,90vw);background:#0b1217f2;border-radius:10px 10px 0 0;padding:7px 12px;font-size:12px;text-align:center}#load[hidden]{display:none!important}#load i{display:block;height:6px;margin-top:4px;border-radius:3px;background:#19c3ad;transition:width .2s}
 #tip{position:fixed;left:50%;top:40%;translate:-50% 0;z-index:25;width:min(340px,86vw);background:#0b1217f2;border-top:3px solid #ffd23f;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}#tip:empty{display:none}
 #care{position:fixed;right:8px;bottom:220px;z-index:6;font-size:12px;background:#08131acc;border-radius:8px;padding:4px 9px}#care:empty{display:none}.ph #care{left:50%;right:auto;translate:-50% 0;bottom:auto;top:108px}
-#nav{flex-wrap:wrap;max-width:calc(100% - 16px)}.ph #nav button{padding:8px;font-size:11px}.ph .pane{bottom:92px}
+#tabs{flex-wrap:wrap;max-width:calc(100% - 16px)}.ph #tabs button{padding:8px;font-size:11px}.ph .pane{bottom:92px}
 body.ph.arrows #padL{display:flex!important;left:8px;bottom:8px}body.arrows #padL{display:flex!important}body.arrows #wheel{display:none!important}
+#pStore #garage,#tabs button.st{display:none!important}.arrow{position:absolute;top:45%;pointer-events:auto}#prev{left:10px}#next{right:10px}.arrow button{width:56px;height:56px;border-radius:50%;font-size:34px;line-height:1;background:#000a;border:2px solid #19c3ad;color:#fff}
+#news{position:absolute;left:50%;top:54px;translate:-50% 0;background:#000b;padding:4px 14px;border-radius:8px;color:#ffd23f}#news:empty{display:none}
+#admin{position:fixed;right:0;top:0;bottom:0;width:min(360px,100%);z-index:40;overflow:auto;background:#0b1217f7;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;touch-action:pan-y}#admin[hidden]{display:none!important}
+#admin>*,#admin details>*{flex:none}#admin label{display:flex;justify-content:space-between;gap:8px;margin:5px 0;font-size:13px}#admin input{user-select:text;max-width:55%;font-size:16px}#admin details button,#admin .form button{margin:3px}
 </style>
 </head>
 <body>
@@ -241,7 +261,10 @@ car.add(shadow);shadow.position.y=.03;
 const loader=new GLTFLoader(),cache=[];let wheels=[],ready=false;
 // salon va pedallar faqat shu mashinalarda
 // yangi modelni o‘yin o‘lchamiga moslash
-function fitCar(m,len){const b=new T.Box3().setFromObject(m),sz=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3()),k=len/sz.z,o=new T.Group(),h=new T.Group();h.add(m);h.scale.setScalar(k);h.position.set(-c.x*k,-b.min.y*k,-c.z*k);o.add(h);o.userData.eye=[0,1.3,0];return o}
+function fitCar(m,len){m.updateMatrixWorld(true);const b=new T.Box3();m.traverse(x=>{if(x.isMesh&&x.visible)b.expandByObject(x)});const sz=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3()),k=len/sz.z,o=new T.Group(),h=new T.Group();h.add(m);h.scale.setScalar(k);h.position.set(-c.x*k,-b.min.y*k,-c.z*k);o.add(h);o.userData.eye=[0,1.3,0];return o}
+// Matiz modeli teskari qaraydi va g‘ildirak ostida ortiqcha qismlari bor
+function matiz(m){m.updateMatrixWorld(true);let low=1e9;const all=[];m.traverse(x=>{if(x.isMesh){const b=new T.Box3().setFromObject(x);all.push([x,b]);if(/tire/i.test(x.name))low=Math.min(low,b.min.y)}});
+  for(const[x,b]of all)if(b.min.y<low-.15)x.visible=false;const w=new T.Group();w.add(m);m.rotation.y+=Math.PI;return fitCar(w,4.2)}
 const hasCab=i=>CARS[i][0]==='matiz'||CARS[i][0]==='malibu';
 function preparePedals(m){
   for(const name of ['gas','brake']){const p=m.getObjectByName(name);if(!p)continue;
@@ -256,7 +279,9 @@ const bar=document.createElement('div');bar.id='load';bar.hidden=true;bar.innerH
 const pending=new Map(),rawLoad=loader.loadAsync.bind(loader);
 const drawLoad=()=>{bar.hidden=!pending.size;if(!pending.size)return;let a=0;for(const v of pending.values())a+=v;const pc=Math.round(a/pending.size*100);bar.firstChild.textContent='Yuklanmoqda… '+pc+'%';bar.lastChild.style.width=pc+'%'};
 loader.loadAsync=(url,cb)=>{pending.set(url,0);drawLoad();return rawLoad(url,e=>{if(e.total)pending.set(url,Math.min(1,e.loaded/e.total));drawLoad();cb?.(e)}).finally(()=>{pending.delete(url);drawLoad()})};
-const load=i=>cache[i]??=loader.loadAsync((i===7?MBASE:BASE)+CARS[i][0]+'.glb').then(g=>{if(i===7)g.scene=fitCar(g.scene,5.6);preparePedals(g.scene);return g.scene}).catch(e=>{cache[i]=undefined;throw e});
+const load=i=>cache[i]??=loader.loadAsync((i===0||i>=7?MBASE:BASE)+(i===0?'daewoo_matiz':CARS[i][0])+'.glb').then(g=>{if(i>=8)return custom(g.scene,CONF.cars[CARS[i][0]]||{});if(i===0)g.scene=matiz(g.scene);if(i===7)g.scene=fitCar(g.scene,5.6);if(i===4)fixDoor(g.scene);preparePedals(g.scene);return g.scene}).catch(e=>{cache[i]=undefined;throw e});
+// Malibu: o‘ng orqa eshik yuzasi ichkariga qaragan (teskari), ikki tomonlama chiziladi
+function fixDoor(root){root.traverse(m=>{if(m.isMesh&&!/glass|window/i.test(m.material.name)){m.material.side=T.DoubleSide;m.material.needsUpdate=true}})}
 async function pick(i){
   S.car=i;save();[...$('cars').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
   $('msg').textContent=CARS[i][1]+' yuklanmoqda…';
@@ -473,7 +498,7 @@ function hud(dt){const sp=Math.abs(speed),m=sp*dt;dist+=m;odo+=m;cash+=m/10;fuel
   $('n2o').style.clipPath=`inset(0 0 0 ${100-n2o}%)`;$('dmg').style.clipPath=`inset(0 0 0 ${100-dmg}%)`;$('cash').textContent='CASH: '+Math.floor(cash);
   $('clock').textContent=new Date().toTimeString().slice(0,5);$('temp').textContent='15°C';$('cool').textContent=Math.round(temp);$('dd').textContent=new Date().toLocaleDateString('ru',{day:'2-digit',month:'2-digit'});
   $('fuel').textContent=Math.round(fuel);$('trip').textContent=(dist/1000).toFixed(1);$('tmin').textContent=Math.floor(tsec/60);$('odo').textContent=Math.floor(odo/1000)+' km';
-  $('nav').style.transform=`rotate(${(S.a-Math.atan2(dx,dz))*180/Math.PI}deg)`;$('dist').textContent=(Math.hypot(dx,dz)/1000).toFixed(2)+' km';
+  $('tabs').style.transform=`rotate(${(S.a-Math.atan2(dx,dz))*180/Math.PI}deg)`;$('dist').textContent=(Math.hypot(dx,dz)/1000).toFixed(2)+' km';
   $('prnd').innerHTML=GEARS[mode].map(g=>`<span class="${g===gear?'act':''}">${g}</span>`).join('');
   if(sh.id===null)place(gear);
   const g=mc;g.clearRect(0,0,150,150);g.save();g.beginPath();g.arc(75,75,62,0,7);g.fillStyle='#b9b7b2dd';g.fill();g.clip();
@@ -617,12 +642,12 @@ mq?.on('message',(topic,raw)=>{let m;try{m=JSON.parse(raw)}catch{return}if(!m)re
   if(s!==scope)return;
   if(k==='c')return m.ev?onEv(m):line(String(m.n).slice(0,14)+': '+String(m.x).slice(0,80));
   if(id===ID)return;if(m.bye)return drop(id);
-  if(![m.x,m.y,m.z,m.a,m.s].every(Number.isFinite)||!CARS[m.c])return;
+  m.c=CARS.findIndex(x=>x[0]===m.c);if(![m.x,m.y,m.z,m.a,m.s].every(Number.isFinite)||!CARS[m.c])return;
   let p=peers.get(id);
   if(!p){p={g:new T.Group(),key:''};p.g.position.set(m.x,m.y,m.z);scene.add(p.g);peers.set(id,p)}
   Object.assign(p,{m,t:Date.now()});const key=m.c+m.n+m.r+m.col;
   if(p.key!==key){p.key=key;p.g.clear();p.g.add(tag(String(m.n).slice(0,14)+' · '+String(m.r).slice(0,24)));load(m.c).then(o=>{if(p.key!==key)return;const q=o.clone();q.traverse(x=>x.userData.own=0);paint(q,m.col);p.g.add(q)}).catch(()=>{})}});
-setInterval(()=>{if(!scope)return;send('p/'+scope+'/'+ID,{x:S.x,y:S.y||0,z:S.z,a:S.a,s:S.size,c:S.car,n:me(),r:$('role').value+' | '+P.plate,v:Math.round(Math.abs(speed)*3.6),col:P.col[S.car]||'',k:race?.score||0})},100);
+setInterval(()=>{if(!scope)return;send('p/'+scope+'/'+ID,{x:S.x,y:S.y||0,z:S.z,a:S.a,s:S.size,c:CARS[S.car][0],n:me(),r:$('role').value+' | '+P.plate,v:Math.round(Math.abs(speed)*3.6),col:P.col[S.car]||'',k:race?.score||0})},100);
 $('chatIn').onkeydown=e=>{if(e.key==='Enter'){const x=e.target.value.trim();if(x&&scope)send('c/'+scope,{n:me(),x});e.target.value='';e.target.blur()}};
 // garaj
 CARS.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c[1];const s=document.createElement('small');s.textContent=c[2]+' km/soat';b.append(s);b.setAttribute('aria-pressed',i===S.car);b.onclick=async()=>{await pick(i);[...$('garage').children].forEach((x,k)=>x.setAttribute('aria-pressed',k===S.car))};$('garage').append(b)});
@@ -736,12 +761,12 @@ setInterval(()=>{const key=(body.children[0]?.uuid||'')+S.car+P.col[S.car];if(ke
   $('js').textContent=(job.type==='park'?'Parking joyiga to‘xtang':job.step?'Yo‘lovchini manzilga eltib qo‘ying':'Yo‘lovchini oling')+` · ${Math.round(d)} m · ${left} s`;
   if(job.still<8)return;
   if(job.type==='taxi'&&!job.step){job.step=1;job.still=0;job.from=[S.x,S.z];target();job.end=Date.now()+120000;return say('Yo‘lovchi o‘tirdi')}
-  const sum=Math.max(100,Math.round((job.type==='park'?500:150+Math.hypot(S.x-job.from[0],S.z-job.from[1])*3)-Math.max(0,dmg-job.d0)*10-(job.type==='taxi'&&P.dirt>70?100:0)));
-  cash+=sum;say('Bajarildi: +'+sum);window.onJob?.(job.type);beep(880,.3,'sine',.1);stop();move()},250);
+  let sum=Math.max(100,Math.round((job.type==='park'?500:150+Math.hypot(S.x-job.from[0],S.z-job.from[1])*3)-Math.max(0,dmg-job.d0)*10-(job.type==='taxi'&&P.dirt>70?100:0)));
+  sum=Math.round(sum*(+G().mult||1));cash+=sum;say('Bajarildi: +'+sum);window.onJob?.(job.type);beep(880,.3,'sine',.1);stop();move()},250);
 if(!P.own.includes(0))P.own.push(0);
 labels();
 // matiz.glb yuklanmasa, o‘yin Spark bilan ochiladi
-load(0).catch(async()=>{tmp=3;await pick(3);[...$('garage').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===3));say('matiz.glb topilmadi, vaqtincha Spark')});
+load(0).catch(async()=>{tmp=3;await pick(3);[...$('garage').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===3));say('Matiz yuklanmadi, vaqtincha Spark')});
 
 // ===== ko‘rgazma garaj =====
 const lot=new T.Group(),lineup=[],Y=2000,SPEED=CARS.map(c=>c[2]);let vSel=0,vFocus=false,down=null;const vLook=new T.Vector3(0,Y,-1);
@@ -760,8 +785,8 @@ function showroom(){const g=lineup[vSel],k=Math.max(1,1.45/cam.aspect);vRing.pos
   cam.position.lerp(to,cam.position.y<Y-50?1:.08);vLook.lerp(vFocus?new T.Vector3(g.position.x,Y+.6,g.position.z):new T.Vector3(0,Y,-.8),.08);cam.lookAt(vLook);setFov(cam.aspect<1?65:48)}
 // menyu: yuqori qator, pastki tugmalar, oynalar
 const vHub=$('hub'),addBox=(id,html,cls)=>{const d=document.createElement('div');d.id=id;d.innerHTML=html||'';if(cls)d.className=cls;vHub.append(d);return d};
-const vKids=[...hb.children];
-const top_=addBox('top','<h1>UzParkingRP</h1><b id="money"></b>'),pS=addBox('pStart','','pane'),pC=addBox('pChar','','pane'),pT=addBox('pStore','','pane'),vInfo=addBox('info'),vNav=addBox('nav');
+const vKids=[...vHub.children];
+const top_=addBox('top','<h1>UzParkingRP</h1><b id="money"></b>'),pS=addBox('pStart','','pane'),pC=addBox('pChar','','pane'),pT=addBox('pStore','','pane'),vInfo=addBox('info'),vNav=addBox('tabs');
 const vRow=n=>n.closest('#hub>*');
 top_.append($('net'));
 pC.append(vRow($('nick')),$('gl'),vKids.find(n=>n.tagName==='SMALL'));
@@ -798,8 +823,8 @@ const TASKS=[['park','Parking topshirig‘i',1,500],['taxi','Taksi buyurtmasi',3
 function day(){if(P.day?.d!==today)P.day={d:today,n:{},got:{}};return P.day}
 window.onJob=t=>{const d=day();d.n[t]=(d.n[t]||0)+1;for(const[k,name,need,pay]of TASKS)if(d.n[k]>=need&&!d.got[k]){d.got[k]=1;cash+=pay;say('Kunlik vazifa: '+name+' +'+pay)}persist()};
 function pane(title,fill){const p=addBox('p'+title,'','pane'),b=document.createElement('button');b.textContent=title;
-  b.onclick=()=>{const open=!p.classList.contains('open');for(const x of document.querySelectorAll('.pane'))x.classList.remove('open');vInfo.style.display='none';vFocus=false;if(open){p.classList.add('open');p.textContent='';fill(p)}};$('nav').append(b)}
-$('nav').addEventListener('click',e=>{if(!/VAZIFA|REYTING|SOZLASH/.test(e.target.textContent))for(const x of document.querySelectorAll('.pane'))if(x.id.match(/VAZIFA|REYTING|SOZLASH/))x.classList.remove('open')},true);
+  b.onclick=()=>{const open=!p.classList.contains('open');for(const x of document.querySelectorAll('.pane'))x.classList.remove('open');vInfo.style.display='none';vFocus=false;if(open){p.classList.add('open');p.textContent='';fill(p)}};$('tabs').append(b)}
+$('tabs').addEventListener('click',e=>{if(!/VAZIFA|REYTING|SOZLASH/.test(e.target.textContent))for(const x of document.querySelectorAll('.pane'))if(x.id.match(/VAZIFA|REYTING|SOZLASH/))x.classList.remove('open')},true);
 const row_=(p,t)=>{const d=document.createElement('div');d.textContent=t;p.append(d);return d};
 pane('VAZIFA',p=>{const d=day();for(const[k,name,need,pay]of TASKS)row_(p,`${d.got[k]?'✅':'⬜'} ${name} [${Math.min(need,d.n[k]||0)}/${need}]  +${pay}`)});
 pane('REYTING',async p=>{const x=mq.x;if(!x)return row_(p,'Firebase ulanmagan');row_(p,'Yuklanmoqda…');
@@ -831,6 +856,65 @@ setInterval(()=>{const city=!hub&&scope==='sf'&&mapId===3;
   $('care').textContent=hub?'':`⛽ ${Math.round(fuel)}%  ·  Kir ${Math.round(P.dirt||0)}%`},200);
 const care=document.createElement('div');care.id='care';document.body.append(care);
 apply();
+
+// ===== admin sozlamalari, qo‘shimcha mashinalar, strelkalar, #up-admin =====
+const KNOWN=/^(arms|car_|skidstorm|daewoo_matiz|future_car|gentra|lacetti|malibu|nexia|onix|spark)/;
+let CONF={cars:{},base:{},g:{}},watching=false,isNew=!localStorage.getItem('uzrp-p');
+const G=()=>CONF.g||{};
+function addCar(id,c){let i=CARS.findIndex(x=>x[0]===id);const fresh=i<0;if(fresh){i=CARS.length;CARS.push([id,c.name,c.speed]);SPEED.push(c.speed);const b=document.createElement('button');b.append(c.name,document.createElement('small'));$('garage').append(b);
+    const sel_=()=>{pick(i)};b.onclick=()=>{if(!P.own.includes(i))return buy(i);vSel=i;sel_()}}
+  CARS[i][1]=c.name;SPEED[i]=c.speed;PRICE[i]=c.price;const sig=JSON.stringify([c.len,c.rot,c.y,c.color,c.hide]);
+  if(fresh){const g=new T.Group();g.userData.i=i;g.rotation.y=.45;g.scale.setScalar(.75);const hit=new T.Mesh(new T.BoxGeometry(3,2.4,5.8),new T.MeshBasicMaterial({visible:false}));hit.position.y=1.2;g.add(hit);lot.add(g);lineup[i]=g}
+  const g=lineup[i];if(g.userData.sig!==sig){g.userData.sig=sig;delete cache[i];load(i).then(o=>{if(g.userData.sig!==sig)return;if(g.userData.car)g.remove(g.userData.car);const q=o.clone();g.add(q);g.userData.car=q;if(!hub&&S.car===i)pick(i)}).catch(()=>say(c.name+' yuklanmadi'))}return i}
+const hiddenCar=i=>i>=8?!CONF.cars?.[CARS[i][0]]?.pub:!!CONF.base?.[i]?.off;
+function custom(o,c){const box_=new T.Group(),m=o;m.rotation.y+=(c.rot||0)*Math.PI/180;const w=new T.Group();w.add(m);const r=fitCar(w,c.len||4.5);r.children[0].position.y+=c.y||0;
+  m.traverse(x=>{if(!x.isMesh)return;if(c.hide?.includes(x.name))x.visible=false;if(c.color&&/paint|body|kuzov/i.test(x.material.name)){x.material=x.material.clone();x.material.color.set(c.color)}});return r}
+// limitli mashina: umumiy sondan bittasini band qiladi
+async function buy(i){if(cash<PRICE[i])return say('Yana '+Math.ceil(PRICE[i]-cash)+' kerak');const id=CARS[i][0],c=CONF.cars?.[id];
+  if(c?.limit){const x=mq.x;if(!x)return say('Internet kerak');const res=await x.D.runTransaction(x.D.ref(x.db,'uzrpsold/'+id),n=>(n||0)<c.limit?(n||0)+1:undefined).catch(()=>null);if(!res?.committed)return say('Limit tugagan')}
+  if(P.own.includes(i))return;cash-=PRICE[i];P.own.push(i);labels();persist();say(CARS[i][1]+' sotib olindi!');vSel=i;await pick(i);infoPanel()}
+function applyConf(){for(const[i,b]of Object.entries(CONF.base||{}))if(b.price>=0&&i!=='0')PRICE[i]=b.price;
+  Object.entries(CONF.cars||{}).sort((a,b)=>a[1].t-b[1].t).forEach(([id,c])=>addCar(id,c));tuneSpeed();
+  $('news').textContent=G().maint?'🛠 Texnik ishlar ketmoqda':G().news||'';
+  if(G().start!=null&&isNew){cash=G().start;isNew=false}}
+function watch(){const x=mq.x;if(watching||!x)return;watching=true;x.D.onValue(x.D.ref(x.db,'uzrpconfig'),s=>{CONF={cars:{},base:{},g:{},...s.val()};applyConf()},e=>say('Sozlama o‘qilmadi'))}
+setInterval(watch,700);
+// strelkalar
+const vis=()=>CARS.map((c,i)=>i).filter(i=>!hiddenCar(i)||(i===vSel&&!A.hidden));
+function step_(d){const v=vis(),k=v.indexOf(vSel);vFocus=false;vChoose(v[(k+d+v.length)%v.length])}
+for(const[id,t,d]of[['prev','‹',-1],['next','›',1]]){const b=addBox(id,'','arrow'),n=document.createElement('button');n.textContent=t;n.setAttribute('aria-label',d<0?'Oldingi mashina':'Keyingi mashina');n.onclick=()=>step_(d);b.append(n)}
+addEventListener('keydown',e=>{if(hub&&e.target.tagName!=='INPUT'&&/Arrow(Left|Right)/.test(e.code))step_(e.code==='ArrowLeft'?-1:1)});
+const news=addBox('news');
+setInterval(()=>{const v=vis(),k=Math.max(0,v.indexOf(vSel)),page=v.slice(k-k%8,k-k%8+8);lineup.forEach((g,i)=>{const n=page.indexOf(i);g.visible=n>=0;if(n>=0)g.position.set((n%4-1.5)*4.6,Y,n<4?-4.5:2)});
+  if(G().maint&&!hub&&!sessionStorage.getItem('uzrp-admin'))toGarage()},200);
+$('goCity').addEventListener('click',e=>{if(G().maint&&!sessionStorage.getItem('uzrp-admin')){e.stopImmediatePropagation();say('Texnik ishlar ketmoqda')}},true);
+// ADMIN
+const A=document.createElement('div');A.id='admin';A.hidden=true;document.body.append(A);
+const mk=(tag_,p,props={})=>{const e=Object.assign(document.createElement(tag_),props);p.append(e);return e};
+const field=(p,label,type,value,on_)=>{const l=mk('label',p,{textContent:label+' '}),e=mk('input',l,{type});if(type==='checkbox')e.checked=!!value;else e.value=value??'';e.oninput=()=>on_(type==='checkbox'?e.checked:type==='number'||type==='range'?+e.value:e.value);return e};
+async function write(path,v){const x=mq.x;if(!x)return say('Firebase ulanmagan');try{await x.D.set(x.D.ref(x.db,path),v);say('Saqlandi')}catch{say('Ruxsat yo‘q: Google bilan kiring va Rules’ga UID yozing')}}
+function login(){A.hidden=false;A.textContent='';mk('h2',A,{textContent:'Admin paroli'});const p=mk('input',A,{type:'password'});const go_=()=>{if(p.value!=='$uzp')return say('Parol xato');sessionStorage.setItem('uzrp-admin','1');panelA()};mk('button',A,{textContent:'Kirish',onclick:go_});p.onkeydown=e=>e.key==='Enter'&&go_();mk('button',A,{textContent:'Yopish',onclick:closeA})}
+function closeA(){A.hidden=true;location.hash='';vFocus=false}
+function panelA(){A.textContent='';const u=mq.x?.au.currentUser;mk('h2',A,{textContent:'Admin panel'});mk('button',A,{textContent:'Yopish',onclick:closeA});
+  mk('div',A,{textContent:u&&!u.isAnonymous?'UID: '+u.uid:'Saqlash uchun Google bilan kiring.',style:'user-select:text;word-break:break-all'});
+  mk('button',A,{textContent:'Google bilan kirish',onclick:async()=>{await $('gl').onclick();panelA()}});
+  const sec=t=>{const d=mk('details',A);mk('summary',d,{textContent:t});return d};
+  const gs=sec('O‘yin sozlamalari'),g={...G()};field(gs,'E’lon','text',g.news,v=>g.news=v);field(gs,'Boshlang‘ich pul','number',g.start??500,v=>g.start=v);field(gs,'Ish haqi ko‘paytirgichi','number',g.mult??1,v=>g.mult=v);field(gs,'Texnik ishlar','checkbox',g.maint,v=>g.maint=v);mk('button',gs,{textContent:'Saqlash',onclick:()=>write('uzrpconfig/g',g)});
+  mk('button',gs,{textContent:'O‘zimga 10 000 pul',onclick:()=>{cash+=10000;persist()}});mk('button',gs,{textContent:'Reytingni tozalash',onclick:e=>{if(e.target.dataset.ok)write('uzrpboard',null);else{e.target.dataset.ok=1;e.target.textContent='Tasdiqlash uchun yana bosing'}}});
+  const bs=sec('Mavjud mashinalar');CARS.slice(0,8).forEach((c,i)=>{const b={price:PRICE[i],off:false,...CONF.base?.[i]};mk('b',bs,{textContent:c[1]});field(bs,'Narx','number',b.price,v=>b.price=v);if(i)field(bs,'Yashirish','checkbox',b.off,v=>b.off=v);mk('button',bs,{textContent:'Saqlash',onclick:()=>write('uzrpconfig/base/'+i,b)})});
+  const ns=sec('GitHub’dagi yangi mashinalar'),list=mk('div',ns);ns.open=true;
+  const show_=files=>{list.textContent='';const ids=new Set([...Object.keys(CONF.cars||{}),...files]);if(!ids.size)list.textContent='Yangi .glb fayl topilmadi.';for(const id of ids)mk('button',list,{textContent:(CONF.cars?.[id]?.pub?'🟢 ':'⚪ ')+(CONF.cars?.[id]?.name||id+'.glb'),onclick:()=>edit(ns,id)})};
+  fetch('https://api.github.com/repos/sadikovuzz08-glitch/uzparking/contents/').then(r=>r.json()).then(f=>show_(f.map(x=>x.name).filter(n=>n.endsWith('.glb')&&!KNOWN.test(n)).map(n=>n.slice(0,-4)).filter(n=>/^[\w-]+$/.test(n)))).catch(()=>show_([]))}
+let form;
+function edit(parent,id){form?.remove();form=mk('div',parent,{className:'form'});const c={name:id,price:5000,speed:180,limit:0,len:4.5,rot:0,y:0,color:'',hide:[],pub:false,t:Date.now(),...CONF.cars?.[id]};c.hide=[...c.hide||[]];
+  const preview=()=>{const i=addCar(id,{...c});vSel=i;vFocus=true;return i};
+  field(form,'Nomi','text',c.name,v=>c.name=v.slice(0,20));field(form,'Narxi','number',c.price,v=>c.price=Math.max(0,v));field(form,'Tezlik km/soat','number',c.speed,v=>c.speed=v);field(form,'Limit soni (0 = limitsiz)','number',c.limit,v=>c.limit=Math.max(0,Math.floor(v)));
+  for(const[k,label,min,max,st]of[['len','Uzunlik',2,8,.1],['rot','Burilish°',0,270,90],['y','Balandlik',-1,1,.05]]){const e=field(form,label,'range',c[k],v=>{c[k]=v;preview()});Object.assign(e,{min,max,step:st});e.value=c[k]}
+  field(form,'Kuzov rangi','color',c.color||'#cccccc',v=>{c.color=v;preview()});
+  const parts=mk('details',form);mk('summary',parts,{textContent:'Qismlarni yashirish'});const i=preview();load(i).then(o=>{const names=[];o.traverse(x=>x.isMesh&&x.name&&names.push(x.name));for(const n of names.slice(0,80))field(parts,n,'checkbox',c.hide.includes(n),v=>{c.hide=v?[...c.hide,n]:c.hide.filter(h=>h!==n);preview()})}).catch(()=>{});
+  for(const[t,pub]of[['Public qilish',true],['Qoralama / o‘yindan olish',false]])mk('button',form,{textContent:t,onclick:()=>{c.pub=pub;write('uzrpconfig/cars/'+id,c)}})}
+const route_=()=>{if(location.hash!=='#up-admin')return;if(!hub)toGarage();sessionStorage.getItem('uzrp-admin')?panelA():login()};
+addEventListener('hashchange',route_);route_();
 </script>
 </body>
 </html>
