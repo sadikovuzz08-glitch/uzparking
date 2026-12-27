@@ -67,7 +67,7 @@ html,body{
   font-family:var(--font-ui);font-size:14px;line-height:1.35;
   touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
 }
-canvas{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:0}
+body>canvas{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:0}
 h1,h2,h3,.disp{font-family:var(--font-disp);letter-spacing:-.02em;margin:0}
 .num{font-family:var(--font-disp);font-variant-numeric:tabular-nums}
 button,input,select{font:inherit;color:var(--text)}
@@ -653,6 +653,9 @@ body.chatOpen #chatWrap{display:flex}
   #keyHints{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#auth{position:fixed;inset:0;z-index:100;background:#000b;display:flex;align-items:center;justify-content:center}
+#auth>div{width:min(340px,90vw);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:8px;background:#12171b;border:2px solid #19c3ad;border-radius:10px;padding:16px;color:#fff}
+#auth h2,#auth p{margin:0;text-align:center}#auth input,#auth button{font:inherit;padding:10px;border-radius:6px;user-select:text}
 </style>
 </head>
 <body class="hub">
@@ -2786,7 +2789,9 @@ setInterval(() => {
 }, 100);
 
 function persist() {
+  if (leaving) return;
   P.cash = Math.floor(cash);
+  P.ls = Object.fromEntries(lsKeys().map(k => [k, localStorage.getItem(k)]));
   const t = JSON.stringify(P);
   if (t === lastSave) return;
   lastSave = t;
@@ -2794,30 +2799,68 @@ function persist() {
   if (uid && mq.x) mq.x.D.set(mq.x.D.ref(mq.x.db, 'uzrpusers/' + uid), P).catch(() => {});
 }
 
-// Google Cloud Save
-async function googleSignIn() {
-  const x = mq.x; if (!x) return say('Internet / Firebase ulanmagan', 'warn');
-  try {
-    const { user } = await x.U.signInWithPopup(x.au, new x.U.GoogleAuthProvider());
-    await loadCloudUser(user);
-  } catch (e) { say('Kirish xatosi: ' + (e.code || 'bekor qilindi'), 'warn'); }
+// ===== AKKAUNT: Google / email, hamma ma'lumot bulutda =====
+const isReal = () => { const u = mq?.x?.au.currentUser; return !!u && !u.isAnonymous; };
+let leaving = false;
+const lsKeys = () => Object.keys(localStorage).filter(k => k.startsWith('uzrp') && k !== P_KEY);
+const plain = o => o && typeof o === 'object' && !Array.isArray(o);
+function merge(def, v) {
+  if (v === undefined || v === null) return structuredClone(def);
+  if (!plain(def)) return Array.isArray(def) && !Array.isArray(v) ? Object.values(v) : v;
+  const out = { ...v };
+  for (const k in def) out[k] = merge(def[k], v[k]);
+  return out;
 }
 async function loadCloudUser(user) {
   const x = mq.x;
   const v = (await x.D.get(x.D.ref(x.db, 'uzrpusers/' + user.uid))).val();
+  let changed = false;
   if (v) {
-    Object.assign(P, DEF_P, v);
-    if (!Array.isArray(P.own) || !P.own.includes(0)) P.own = [0, ...(P.own || [])];
+    const { ls, ...data } = v;
+    Object.assign(P, merge(DEF_P, data));
+    if (!P.own.includes(0)) P.own.unshift(0);
+    if (P.day) { P.day.n ||= {}; P.day.got ||= {}; }
     cash = P.cash;
+    for (const [k, val] of Object.entries(ls || {})) if (localStorage.getItem(k) !== val) { localStorage.setItem(k, val); changed = true; }
   }
   uid = user.uid; lastSave = ''; persist();
-  toast('☁ Google hisobiga ulandi: ' + (user.displayName || 'Saqlandi'), 'good');
+  if (changed) return location.reload();
+  toast('☁ Hisobga ulandi: ' + (user.displayName || user.email), 'good');
   renderInspector();
 }
-mq.ready = () => {
-  const u = mq.x.au.currentUser;
-  if (u && !u.isAnonymous) loadCloudUser(u).catch(() => {});
-};
+const ERR = { 'auth/invalid-credential': 'Email yoki parol xato', 'auth/email-already-in-use': 'Bu email ro‘yxatdan o‘tgan, “Kirish”ni bosing', 'auth/weak-password': 'Parol kamida 6 belgi bo‘lsin', 'auth/invalid-email': 'Email noto‘g‘ri yozilgan', 'auth/missing-password': 'Parolni yozing', 'auth/unauthorized-domain': 'Bu sayt Firebase’da ruxsat etilmagan' };
+function openLogin() {
+  const x = mq.x; if (!x) return say('Internet / Firebase ulanmagan', 'warn');
+  document.getElementById('auth')?.remove();
+  const o = document.createElement('div'); o.id = 'auth';
+  o.innerHTML = `<div><h2>Hisobga kirish</h2><button class="primary" data-a="google">Google bilan davom etish</button>
+    <input type="email" placeholder="Email" autocomplete="email"><input type="password" placeholder="Parol (kamida 6 belgi)" autocomplete="current-password">
+    <button class="primary" data-a="in">Kirish</button><button data-a="up">Ro‘yxatdan o‘tish</button><button data-a="reset">Parolni unutdim</button><button data-a="close">Yopish</button><p></p></div>`;
+  document.body.append(o);
+  o.onkeydown = o.onkeyup = e => e.stopPropagation();
+  const [mail, pass] = o.querySelectorAll('input'), msg = o.querySelector('p');
+  o.onclick = async e => {
+    const a = e.target.dataset?.a; if (!a) return;
+    if (a === 'close') return o.remove();
+    msg.textContent = 'Kuting…';
+    try {
+      if (a === 'reset') { await x.U.sendPasswordResetEmail(x.au, mail.value.trim()); msg.textContent = 'Tiklash xati emailingizga yuborildi'; return; }
+      const r = a === 'google' ? await x.U.signInWithPopup(x.au, new x.U.GoogleAuthProvider())
+        : await x.U[a === 'up' ? 'createUserWithEmailAndPassword' : 'signInWithEmailAndPassword'](x.au, mail.value.trim(), pass.value);
+      await loadCloudUser(r.user); o.remove();
+    } catch (err) { msg.textContent = ERR[err.code] || 'Xato: ' + (err.code || err.message); }
+  };
+}
+async function logout() {
+  const x = mq.x;
+  try { lastSave = ''; persist(); await x.D.set(x.D.ref(x.db, 'uzrpusers/' + uid), P); }
+  catch { return say('Saqlab bo‘lmadi, internetni tekshiring', 'warn'); }
+  leaving = true; uid = null;
+  await x.U.signOut(x.au);
+  for (const k of [...lsKeys(), P_KEY]) localStorage.removeItem(k);
+  location.reload();
+}
+mq.ready = () => { if (isReal()) loadCloudUser(mq.x.au.currentUser).catch(() => say('Bulutdan yuklab bo‘lmadi', 'warn')); };
 
 // Mayoq va Manzil (Ishlar va Poyga uchun)
 const pole = new T.Mesh(
@@ -3684,6 +3727,7 @@ async function renderRankSheet(box) {
   box.innerHTML = '<div class="cardItem">Reyting yuklanmoqda…</div>';
   const x = mq.x;
   if (!x) { box.innerHTML = '<div class="cardItem">Firebase ulanmagan (Offline rejim).</div>'; return; }
+  if (!isReal()) { box.innerHTML = '<div class="cardItem"><p>Reytingni ko‘rish uchun hisobga kiring.</p><button class="primary">Kirish / Ro‘yxatdan o‘tish</button></div>'; box.querySelector('button').onclick = openLogin; return; }
   try {
     box.innerHTML = '';
     for (const [key, title, unit] of [['cash', '💰 Eng Boy Haydovchilar', '$'], ['wins', '🏆 Poyga G‘oliblari', ' g‘alaba'], ['lvl', '⭐ Eng Yuqori Darajalar', ' LVL']]) {
@@ -3717,8 +3761,8 @@ function renderProfileSheet(box) {
   box.append(c1);
 
   const gBtn = document.createElement('button'); gBtn.className = 'primary';
-  gBtn.textContent = uid ? '☁ Google hisobi ulangan' : '☁ Google bilan bulutga saqlash';
-  gBtn.onclick = googleSignIn;
+  gBtn.textContent = isReal() ? 'Hisobdan chiqish' : 'Kirish / Ro‘yxatdan o‘tish';
+  gBtn.onclick = () => isReal() ? logout() : openLogin();
   c1.append(gBtn);
 
   const c2 = document.createElement('div'); c2.className = 'cardItem';
@@ -4321,7 +4365,7 @@ setInterval(() => {
 // Reytingga saqlash (30s)
 setInterval(() => {
   const x = mq.x, u = x?.au.currentUser;
-  if (u) x.D.set(x.D.ref(x.db, 'uzrpboard/' + u.uid), { n: me(), cash: Math.floor(cash), wins: P.wins || 0, lvl: P.lvl || 1 }).catch(() => {});
+  if (u && uid === u.uid) x.D.set(x.D.ref(x.db, 'uzrpboard/' + u.uid), { n: me(), cash: Math.floor(cash), wins: P.wins || 0, lvl: P.lvl || 1 }).catch(() => {});
 }, 30000);
 
 // ===== ADMIN PANEL VA XARITA MUHARRIRI (#up-admin) =====
