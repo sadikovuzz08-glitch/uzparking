@@ -34,10 +34,23 @@ const main=document.querySelector('main'),R=new T.WebGLRenderer({antialias:true}
 const scene=new T.Scene();scene.background=new T.Color(0x151b20);const cam=new T.PerspectiveCamera(45,1,.1,5000);cam.position.set(6,4,8);
 scene.add(new T.HemisphereLight(0xffffff,0x334455,2.2));const sun=new T.DirectionalLight(0xffffff,2);sun.position.set(5,10,7);scene.add(sun);
 const grid=new T.GridHelper(20,20,0x3a474e,0x222a30),front=new T.ArrowHelper(new T.Vector3(0,0,1),new T.Vector3(0,.05,0),5,0x19c3ad,.8,.4);scene.add(grid,front);
-const orbit=new OrbitControls(cam,R.domElement),tc=new TransformControls(cam,R.domElement);scene.add(tc);tc.addEventListener('dragging-changed',e=>{orbit.enabled=!e.value;if(e.value)remember()});
+const orbit=new OrbitControls(cam,R.domElement),tc=new TransformControls(cam,R.domElement);scene.add(tc);tc.addEventListener('dragging-changed',e=>{orbit.enabled=!e.value;e.value?before=snap(sel):commit(sel,before)});
 const holder=new T.Group(),fit=new T.Group();fit.add(holder);scene.add(fit);
 let model=null,sel=null,name='',isMap=false,undo=[],C={},box;
-function remember(){const o=sel;if(!o)return;const p=o.position.clone(),r=o.rotation.clone(),s=o.scale.clone(),v=o.visible,par=o.parent;undo.push(()=>{par.add(o);o.position.copy(p);o.rotation.copy(r);o.scale.copy(s);o.visible=v})}
+let redo=[],clip=null,before,gone=new Set();
+const snap=o=>o&&[o.position.clone(),o.quaternion.clone(),o.scale.clone()];
+const put=(o,s)=>{o.position.copy(s[0]);o.quaternion.copy(s[1]);o.scale.copy(s[2])};
+const act=(go,back)=>{go();undo.push([go,back]);redo=[];parts();side()};
+const commit=(o,a)=>{const b=snap(o);if(o&&a)act(()=>put(o,b),()=>put(o,a))};
+const step=(from,to,i)=>{const c=from.pop();if(!c)return say('Boshqa amal yo‘q');c[i]();to.push(c);pick(sel?.parent?sel:null)};
+const change=fn=>{if(!sel)return;const a=snap(sel);fn(sel);commit(sel,a)};
+const del=()=>{const o=sel,p=o?.parent;if(o)act(()=>{o.removeFromParent();gone.add(o.name);pick(null)},()=>{p.add(o);gone.delete(o.name)})};
+const add=(c,p)=>act(()=>{p.add(c);pick(c)},()=>{c.removeFromParent();pick(null)});
+const dup=(src=sel)=>{if(!src||!model)return;const c=src.clone();c.name=src.name+'_nusxa';c.position.x+=.2;add(c,src.parent||model)};
+const vis=fn=>{if(!model)return;const l=[];model.traverse(o=>{if(o.isMesh)l.push([o,o.visible,fn(o)])});act(()=>l.forEach(x=>x[0].visible=x[2]),()=>l.forEach(x=>x[0].visible=x[1]))};
+const shape=g=>{if(!model)return say('Avval model oching');const m=new T.Mesh(g,new T.MeshStandardMaterial({color:0x19c3ad}));m.name='shakl_'+(undo.length+1);model.updateMatrixWorld(true);model.worldToLocal(m.position.set(0,1.5,0));m.scale.divide(model.getWorldScale(new T.Vector3()));add(m,model)};
+const focus=()=>{if(!sel)return;const b=new T.Box3().setFromObject(sel),c=b.getCenter(new T.Vector3()),d=Math.max(1,b.getSize(new T.Vector3()).length()*1.6);cam.position.sub(orbit.target).setLength(d).add(c);orbit.target.copy(c)};
+const full=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 // o'yindagi fitCar bilan bir xil joylashtirish
 function refit(){if(!model)return;fit.scale.setScalar(1);fit.position.set(0,0,0);holder.scale.setScalar(1);holder.position.set(0,0,0);model.rotation.y=(model.userData.ry||0)+(isMap?0:(C.rot||0)*Math.PI/180);
   if(isMap){holder.scale.setScalar(C.k||1);return}
@@ -47,37 +60,50 @@ function pick(o){sel=o;o?tc.attach(o):tc.detach();box?.removeFromParent();if(o){
 let down;R.domElement.onpointerdown=e=>down=[e.clientX,e.clientY];
 R.domElement.onpointerup=e=>{if(!model||tc.dragging||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const r=R.domElement.getBoundingClientRect(),ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);pick(ray.intersectObject(model,true).find(h=>h.object.visible)?.object||null)};
 function parts(){const p=$('parts');p.textContent='';let n=0;model?.traverse(o=>{if(o.isMesh&&n++<300){const b=el('button',p,(o.visible?'● ':'○ ')+(o.name||'qism '+n),o===sel?'on':'');b.onclick=()=>pick(o)}})}
-async function open(url,file,map){say('Yuklanmoqda…');try{const g=await new GLTFLoader().loadAsync(url);holder.clear();pick(null);model=g.scene;model.userData.ry=model.rotation.y;holder.add(model);undo=[];name=file.replace(/\.glb$/i,'');isMap=map??/garage|race|city|map|simulator|track/i.test(name);
+async function open(url,file,map){say('Yuklanmoqda…');try{const g=await new GLTFLoader().loadAsync(url);holder.clear();pick(null);model=g.scene;model.userData.ry=model.rotation.y;holder.add(model);undo=[];redo=[];gone=new Set();name=file.replace(/\.glb$/i,'');isMap=map??/garage|race|city|map|simulator|track/i.test(name);
   const snap=await D.get(D.ref(db,`uzrpconfig/${isMap?'maps':'cars'}/${name}`)).catch(()=>null);
   C={name,price:5000,speed:180,limit:0,len:4.5,rot:0,y:0,sx:1,sy:1,metal:-1,rough:-1,color:'',hide:[],k:1,spawnX:0,spawnZ:0,...snap?.val()};if(C.spawn)[C.spawnX,C.spawnZ]=C.spawn;
   let tris=0;model.traverse(o=>{if(o.isMesh){tris+=(o.geometry.index||o.geometry.attributes.position).count/3;if(C.hide?.includes(o.name))o.visible=false}});
   refit();front.visible=!isMap;parts();side();const d=isMap?60:8;cam.position.set(d,d*.6,d);orbit.target.set(0,1,0);say(`${name}: ${Math.round(tris).toLocaleString()} uchburchak`+(tris>300000?' (telefon uchun og‘ir)':''))}catch(e){say('Model ochilmadi: '+e.message)}}
 async function list(){const f=$('files');f.textContent='';try{const a=await(await fetch('https://api.github.com/repos/sadikovuzz08-glitch/uzparking/contents/')).json();for(const x of a.filter(x=>x.name.endsWith('.glb')))el('button',f,x.name).onclick=()=>open(x.download_url,x.name)}catch{f.textContent='GitHub ro‘yxati olinmadi, birozdan keyin yangilang'}}
 function field(p,label,key,type='number',step=1){const l=el('label',p,label),i=el('input',l);i.type=type;i.step=step;i.value=C[key]||(type==='color'?'#cccccc':C[key]);i.oninput=()=>{C[key]=type==='number'?+i.value:i.value;refit()}}
-async function publish(pub){if(!model)return;const hide=[];model.traverse(o=>{if(o.isMesh&&!o.visible&&o.name)hide.push(o.name)});
+async function publish(pub){if(!model)return;const hide=[...gone].filter(Boolean);model.traverse(o=>{if(o.isMesh&&!o.visible&&o.name)hide.push(o.name)});
   if(!C.name.trim())return say('Nom yozing');if(!isMap&&(C.price<0||C.speed<30||C.len<2||C.len>8))return say('Narx, tezlik (30+) yoki uzunlik (2–8) noto‘g‘ri');
   const {spawnX,spawnZ,k,...car}=C,data=isMap?{...C,spawn:[+spawnX,+spawnZ],pub,t:C.t||Date.now()}:{...car,hide,pub,t:C.t||Date.now()};delete data.spawnX;delete data.spawnZ;
   try{if(!(await fetch(`https://raw.githubusercontent.com/sadikovuzz08-glitch/uzparking/main/${name}.glb`,{method:'HEAD'})).ok)return say(name+'.glb avval GitHub’ga yuklanishi kerak');
     await D.set(D.ref(db,`uzrpconfig/${isMap?'maps':'cars'}/${name}`),data);say(pub?'O‘yinga nashr qilindi':'Qoralama saqlandi')}catch{say('Saqlanmadi: baza qoidalarini tekshiring')}}
 function side(){const s=$('side');s.textContent='';if(!model)return;
-  if(sel){el('h3',s,'Tanlangan qism');el('button',s,sel.visible?'Yashirish':'Ko‘rsatish').onclick=()=>{remember();sel.visible=!sel.visible;parts();side()};
-    el('button',s,'Nusxalash').onclick=()=>{const c=sel.clone();c.name=sel.name+'_nusxa';c.position.x+=.2;sel.parent.add(c);undo.push(()=>c.removeFromParent());pick(c)};
-    el('button',s,'O‘chirish').onclick=()=>{remember();sel.removeFromParent();pick(null)};
+  if(sel){el('h3',s,'Tanlangan qism');el('button',s,'Yashirish / ko‘rsatish (H)').onclick=()=>hideSel();el('button',s,'Nusxalash (Ctrl+D)').onclick=()=>dup();el('button',s,'O‘chirish (Delete)').onclick=del;
+    el('button',s,'Ko‘zgu (M)').onclick=()=>change(o=>o.scale.x*=-1);
+    el('button',s,'Yerga tushirish').onclick=()=>change(o=>{const y=new T.Box3().setFromObject(o).min.y,w=o.getWorldPosition(new T.Vector3());w.y-=y;o.position.copy(o.parent.worldToLocal(w))});
     const m=[].concat(sel.material)[0],own=()=>sel.material=[].concat(sel.material)[0].clone();
     for(const [t,key,type] of [['Rang','color','color'],['Metall','metalness','range'],['G‘adirlik','roughness','range']]){if(m[key]===undefined)continue;const l=el('label',s,t),i=el('input',l);i.type=type;if(type==='range'){i.min=0;i.max=1;i.step=.05;i.value=m[key]}else i.value='#'+m.color.getHexString();
-      i.onchange=()=>{const old=sel.material,o=sel,n=own();type==='color'?n.color.set(i.value):n[key]=+i.value;undo.push(()=>o.material=old)}}}
+      i.onchange=()=>{const o=sel,old=o.material,n=own();type==='color'?n.color.set(i.value):n[key]=+i.value;act(()=>o.material=n,()=>o.material=old)}}}
   el('h3',s,isMap?'Xarita':'Mashina');field(s,'Nomi','name','text');
   if(isMap){field(s,'Masshtab','k','number',.1);field(s,'Start X','spawnX');field(s,'Start Z','spawnZ')}
   else{el('div',s,'Old tomoni yashil strelkaga qarasin:');el('button',s,'90° burish').onclick=()=>{C.rot=((C.rot||0)+90)%360;refit()};field(s,'Burilish°','rot','number',15);field(s,'Narxi','price','number',500);field(s,'Tezlik','speed');field(s,'Limit (0=cheksiz)','limit');field(s,'Uzunlik (m)','len','number',.1);field(s,'Eni','sx','number',.05);field(s,'Bo‘yi','sy','number',.05);field(s,'Balandlik','y','number',.05);field(s,'Kuzov rangi','color','color')}
   el('button',s,'O‘yinga nashr qilish','p').onclick=()=>publish(true);el('button',s,'Qoralama / o‘yindan olish').onclick=()=>publish(false)}
 const bar=$('bar'),tool=(t,f)=>{const b=el('button',bar,t);b.onclick=()=>f(b);return b};
 const modes=[['Surish','translate'],['Aylantirish','rotate'],['O‘lcham','scale']].map(([t,m])=>tool(t,b=>{tc.setMode(m);modes.forEach(x=>x.className=x===b?'on':'')}));modes[0].className='on';
-tool('Bekor qilish',()=>{undo.pop()?.();pick(null)});
-tool('Hammasini ko‘rsatish',()=>{model?.traverse(o=>o.visible=true);parts()});
-tool('Faqat tanlangan',()=>{if(!sel)return;model.traverse(o=>{if(o.isMesh)o.visible=o===sel});parts()});
+const hideSel=()=>{const o=sel,v=o?.visible;if(o)act(()=>o.visible=!v,()=>o.visible=v)};
+const undoIt=()=>step(undo,redo,1),redoIt=()=>step(redo,undo,0),showAll=()=>vis(()=>true),solo=()=>sel&&vis(o=>o===sel);
+tool('↶ Bekor (Ctrl+Z)',undoIt);tool('↷ Qaytarish (Ctrl+Y)',redoIt);tool('Hammasini ko‘rsatish',showAll);tool('Faqat tanlangan (I)',solo);
+tool('+ Kub',()=>shape(new T.BoxGeometry(1,1,1)));tool('+ Silindr',()=>shape(new T.CylinderGeometry(.5,.5,1,32)));tool('+ Shar',()=>shape(new T.SphereGeometry(.6,32,16)));
+tool('Qadamli surish',b=>{const on=b.className!=='on';b.className=on?'on':'';tc.translationSnap=on?.25:null;tc.rotationSnap=on?Math.PI/12:null;tc.setScaleSnap(on?.1:null)});
+tool('⛶ To‘liq ekran',full);
+tool('? Yorliqlar',()=>alert('W/E/R: surish, aylantirish, o‘lcham\nDelete: o‘chirish\nCtrl+Z / Ctrl+Y: bekor / qaytarish\nCtrl+C / Ctrl+V / Ctrl+D: nusxa\nH yashirish, Shift+H hammasi, I faqat tanlangan\nF fokus, Shift+F to‘liq ekran\nStrelkalar, PageUp/Down: siljitish (Shift: tez)\nM ko‘zgu, X to‘r, Esc tanlovni bekor qilish\n1/2/3 ko‘rinish, Ctrl+S qoralama'));
+addEventListener('keydown',e=>{
+  if(!$('gate').hidden||e.target.matches('input:not([type=range]):not([type=color]),select,textarea'))return;
+  const c=e.ctrlKey||e.metaKey,k=e.code,s=e.shiftKey,n=s?.5:.05;
+  const mv={ArrowLeft:['x',-n],ArrowRight:['x',n],ArrowUp:['z',-n],ArrowDown:['z',n],PageUp:['y',n],PageDown:['y',-n]}[k];
+  const f=c?{KeyZ:s?redoIt:undoIt,KeyY:redoIt,KeyC:()=>clip=sel,KeyV:()=>dup(clip),KeyD:()=>dup(),KeyS:()=>publish(false)}[k]
+    :mv?()=>change(o=>o.position[mv[0]]+=mv[1]/o.parent.getWorldScale(new T.Vector3())[mv[0]])
+    :{Delete:del,Backspace:del,KeyH:s?showAll:hideSel,KeyI:solo,KeyF:s?full:focus,KeyW:()=>modes[0].click(),KeyE:()=>modes[1].click(),KeyR:()=>modes[2].click(),KeyM:()=>change(o=>o.scale.x*=-1),KeyX:()=>grid.visible=!grid.visible,Escape:()=>pick(null),Digit1:()=>view(0,1,9),Digit2:()=>view(9,1,0),Digit3:()=>view(0,12,.01)}[k];
+  if(f){e.preventDefault();f()}});
 tool('Sim karkas',()=>model?.traverse(o=>o.isMesh&&[].concat(o.material).forEach(m=>m.wireframe=!m.wireframe)));
 tool('To‘r',()=>grid.visible=!grid.visible);
-for(const [t,x,y,z] of [['Old',0,1,9],['Yon',9,1,0],['Tepa',0,12,.01]])tool(t,()=>{const k=isMap?10:1;cam.position.set(x*k,y*k,z*k);orbit.target.set(0,0,0)});
+const view=(x,y,z)=>{const k=isMap?10:1;cam.position.set(x*k,y*k,z*k);orbit.target.set(0,0,0)};
+for(const [t,...p] of [['Old',0,1,9],['Yon',9,1,0],['Tepa',0,12,.01]])tool(t,()=>view(...p));
 const pickFile=el('input',bar);pickFile.type='file';pickFile.accept='.glb';pickFile.onchange=()=>{const f=pickFile.files[0];if(f)open(URL.createObjectURL(f),f.name)};
 tool('Tur: mashina/xarita',()=>{if(!model)return;isMap=!isMap;front.visible=!isMap;refit();side();say(isMap?'Xarita sifatida':'Mashina sifatida')});
 tool('GLB yuklab olish',()=>{if(!model)return;const w=fit.scale.clone();model.traverse(o=>o.isMesh&&[].concat(o.material).forEach(m=>m.wireframe=false));

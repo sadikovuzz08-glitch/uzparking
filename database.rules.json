@@ -93,6 +93,12 @@
         ".read": "auth != null && auth.uid === $uid",
         ".write": "(auth != null && auth.token.email === 'sadikovuz08@gmail.com' && auth.token.email_verified === true) || (auth != null && auth.uid === $uid && !newData.exists())"
       }
+    },
+    "uzrpnames": {
+      "$name": {
+        ".read": true,
+        ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && !data.exists() && newData.child('uid').val() === auth.uid"
+      }
     }
   }
 }
