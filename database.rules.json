@@ -1,0 +1,98 @@
+{
+  "rules": {
+    "uzparkingrp": {
+      "v1": {
+        "p": {
+          "$s": {
+            ".read": "auth != null",
+            "$id": {
+              ".write": "auth != null"
+            }
+          }
+        },
+        "c": {
+          "$s": {
+            ".read": "auth != null",
+            ".write": "auth != null"
+          }
+        },
+        "r": {
+          ".read": "auth != null",
+          "$code": {
+            ".write": "auth != null"
+          }
+        }
+      }
+    },
+    "uzrpusers": {
+      "$uid": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && auth.uid === $uid",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && auth.uid === $uid"
+      }
+    },
+    "uzrpboard": {
+      ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous'",
+      ".indexOn": [
+        "cash",
+        "wins",
+        "lvl"
+      ],
+      "$uid": {
+        ".write": "(auth != null && auth.token.email === 'sadikovuz08@gmail.com' && auth.token.email_verified === true) || (auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && auth.uid === $uid && !root.child('uzrpban').child(auth.uid).exists())",
+        ".validate": "newData.hasChildren(['n','cash','wins','lvl']) && newData.child('n').isString() && newData.child('n').val().length <= 40 && newData.child('cash').isNumber() && newData.child('wins').isNumber() && newData.child('lvl').isNumber()"
+      }
+    },
+    "uzrpconfig": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'sadikovuz08@gmail.com' && auth.token.email_verified === true"
+    },
+    "uzrpsold": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null",
+        ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() + 1 : 1)"
+      }
+    },
+    "uzrpcodes": {
+      "$code": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous'",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (!data.exists() || data.val() === auth.uid)",
+        ".validate": "newData.val() === auth.uid && auth.uid.beginsWith($code)"
+      }
+    },
+    "uzrppresence": {
+      "$uid": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous'",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && auth.uid === $uid"
+      },
+      ".read": "auth != null && auth.token.email === 'sadikovuz08@gmail.com' && auth.token.email_verified === true"
+    },
+    "uzrpweek": {
+      "$week": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous'",
+        "$uid": {
+          ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && auth.uid === $uid && !root.child('uzrpban').child(auth.uid).exists()",
+          ".validate": "newData.child('n').isString() && newData.child('n').val().length <= 40 && newData.child('score').isNumber() && newData.child('score').val() <= 20000"
+        },
+        ".write": "auth != null && auth.token.email === 'sadikovuz08@gmail.com' && auth.token.email_verified === true"
+      }
+    },
+    "uzrpadmin": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'sadikovuz08@gmail.com' && auth.token.email_verified === true"
+    },
+    "uzrpban": {
+      ".read": "auth != null && auth.token.email === 'sadikovuz08@gmail.com' && auth.token.email_verified === true",
+      ".write": "auth != null && auth.token.email === 'sadikovuz08@gmail.com' && auth.token.email_verified === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "uzrpcmd": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "(auth != null && auth.token.email === 'sadikovuz08@gmail.com' && auth.token.email_verified === true) || (auth != null && auth.uid === $uid && !newData.exists())"
+      }
+    }
+  }
+}
