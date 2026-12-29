@@ -20,7 +20,9 @@ export function applyLook(T,o,k){
   if(k?.spoiler){const b=new T.Box3().setFromObject(o),s=b.getSize(new T.Vector3()),g=new T.Group();g.name='uzSpoiler';
     const mat=new T.MeshStandardMaterial({color:0x111418,metalness:.6,roughness:.35}),h=[0,.1,.25,.42][k.spoiler];
     const add=(w,y,z,d,t,x=0)=>{const q=new T.Mesh(new T.BoxGeometry(w,t,d),mat);q.userData.spoiler=1;q.position.set(x,y,z);g.add(q)};
-    const y=s.y*.66,z=-s.z*.44;add(s.x*.8,y+h,z,.28,.05);for(const x of [-1,1])add(.06,y+h/2,z,.12,h,x*s.x*.28);o.add(g)}
+    const p=o.clone();p.position.set(0,0,0);p.rotation.set(0,0,0);p.updateMatrixWorld(true);
+    const pb=new T.Box3().setFromObject(p),z=pb.min.z+s.z*.08,r=new T.Raycaster(new T.Vector3(0,pb.max.y+1,z),new T.Vector3(0,-1,0));
+    const top=r.intersectObject(p,true)[0],y=top?top.point.y:s.y*.66;add(s.x*.8,y+h,z,.28,.05);for(const x of [-1,1])add(.06,y+h/2,z,.12,h,x*s.x*.28);o.add(g)}
 }
 
 // studiyada o'zgartirilgan standart mashina (uzrpconfig/base/{i})

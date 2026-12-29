@@ -26,7 +26,7 @@ export function openAuth(x,done){
   document.body.append(o);o.onkeydown=o.onkeyup=e=>e.stopPropagation();
   const f=o.querySelector('form'),msg=o.querySelector('p');let mode='in';
   const set=m=>{mode=m;msg.textContent='';for(const n of ['email','username','fullname','again'])f[n].hidden=m==='in';f.login.hidden=m==='up';o.querySelector('[data-a=reset]').hidden=m==='up';o.querySelector('.go').textContent=m==='in'?'Kirish':'Akkaunt yaratish';o.querySelectorAll('[data-m]').forEach(b=>b.className=b.dataset.m===m?'on':'')};
-  set('in');if(window.Capacitor)o.querySelector('[data-a=google]').remove();
+  set('in');if(window.Capacitor||navigator.userAgent.includes('UzParkingApk'))o.querySelector('[data-a=google]').remove();
   const ref=u=>x.D.ref(x.db,'uzrpnames/'+u);
   const emailOf=async v=>{if(v.includes('@'))return v;const u=v.toLowerCase();if(!/^\w{3,16}$/.test(u))throw Error('Username yoki email yozing');
     const s=await x.D.get(ref(u)).catch(()=>null),e=s?.val()?.email||cache()[u];if(!e)throw Error('Bu username topilmadi. Email bilan kiring');return e};

@@ -1,10 +1,18 @@
-<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tuning garaji</title><style>
+<!doctype html><html lang="uz"><head><meta charset="utf-8"><script>
+/* past ekranli telefonlarda butun interfeys mutanosib kichrayadi (mo‘ljal balandligi 500px) */
+{const fit=()=>{const short=Math.min(screen.width,screen.height),long=Math.max(screen.width,screen.height),land=matchMedia('(orientation:landscape)').matches;
+let m=document.querySelector('meta[name=viewport]');if(!m){m=document.createElement('meta');m.name='viewport';m.content='width=device-width,initial-scale=1,viewport-fit=cover';document.head.append(m)}if(!matchMedia('(pointer:coarse)').matches)return;const s=+Math.min(1,...(land?[short/500,long/960]:[short/390])).toFixed(3),w=Math.round((land?long:short)/s);
+m.content=`width=${w},initial-scale=${s},minimum-scale=${s},maximum-scale=${s},user-scalable=no,viewport-fit=cover`};
+fit();screen.orientation?.addEventListener('change',()=>setTimeout(fit,200));}
+</script>
+<title>Tuning garaji</title><style>
 html,body{margin:0;height:100%;overflow:hidden;background:#0d1117;color:#fff;font:14px system-ui}canvas{display:block}
 header{position:fixed;left:10px;right:10px;top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#money{margin-left:auto;font-weight:800;color:#ffd21f}
 aside{position:fixed;right:10px;top:64px;bottom:10px;width:270px;overflow:auto;background:#101b30e6;border-radius:16px;padding:12px}
 button,input{font:inherit;color:#fff;background:#0a1324;border:1px solid #33476b;border-radius:9px;padding:7px 10px;cursor:pointer}button.on{background:#ffd21f;color:#111}button:disabled{opacity:.45}
 h3{margin:14px 0 6px;font-size:14px}div.r{display:flex;gap:6px;flex-wrap:wrap}.sw{width:30px;height:30px;padding:0}
-@media(max-width:700px){aside{left:10px;width:auto;top:55%}}</style>
+@media(orientation:landscape){header{right:300px}aside{top:10px}}
+@media(orientation:portrait){aside{left:10px;width:auto;top:55%}}</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head><body>
 <header></header><aside></aside>
 <script type="module">
@@ -60,9 +68,9 @@ for(const [t,...v] of [['Old',0,1.5,6.5],['Yon',6.5,1.5,0],['Orqa',0,1.8,-6.5],[
 const sb=btn(head,'Aylantirish',()=>spin(sb));
 btn(head,'Faralar',()=>lamps.forEach(l=>l.visible=!l.visible));
 btn(head,'Tun / kun',()=>{const n=hemi.intensity>1;hemi.intensity=n?.35:2;sun.intensity=n?.2:2});
-btn(head,'Rasm olish',()=>{const a=document.createElement('a');a.href=R.domElement.toDataURL();a.download='tuning.png';a.click()});
+if(!navigator.userAgent.includes('UzParkingApk'))btn(head,'Rasm olish',()=>{const a=document.createElement('a');a.href=R.domElement.toDataURL();a.download='tuning.png';a.click()});
 btn(head,'Tozalash',()=>set(()=>{P.col[i]='';P.neon[i]='';for(const x in K)delete K[x]}));
-btn(head,'⛶',full).title='To‘liq ekran (F)';
+if(!navigator.userAgent.includes('UzParkingApk'))btn(head,'⛶',full).title='To‘liq ekran (F)';
 el('span',head).id='money';head.append(status);
 addEventListener('keydown',e=>{if(e.target.matches('input'))return;
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();undo()}else if(e.code==='KeyF')full();else if(e.code==='KeyR')spin(sb);else if(e.code==='Escape')back()});
