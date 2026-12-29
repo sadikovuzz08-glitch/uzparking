@@ -1568,7 +1568,7 @@ function showroom(now) {
 const MAPS = [
   { n: 'Maydon (UzArena)', spawn: [0, 0], top: 5, range: 220 },
   { n: 'Garaj', f: 'car_garage__desert_garage_environment.glb', k: 2.2, spawn: [0, 0], top: 4, range: 24 },
-  { n: 'Sahro poyga', f: 'skidstorm_-_desert_race.glb', k: 1, spawn: [98, 21], top: 62, range: 200 },
+  { n: 'Sahro poyga', f: 'skidstorm_-_desert_race.glb', k: 1, spawn: [45, 32], a: 2.4, top: 62, range: 200 },
   { n: 'San Francisco', f: 'car_driving_simulator_sf_-_san_francisco.glb', k: 1, spawn: [204, -333], top: 50, range: 300 }
 ];
 const mapCache = {};
@@ -2845,12 +2845,12 @@ function fbNet() {
     connected: false, on: (n, f) => onH[n] = f,
     subscribe(t) {
       if (!F || subs.has(t)) return;
-      const many = t.endsWith('/+'), path = t.replace('/+', ''), r = F.ref(db, NET + path);
+      const many = t.endsWith('/+'), path = t.replace('/+', ''), r = F.ref(db, path);
       if (many) {
-        const f = s => emit(NET + path + '/' + s.key, s.val());
-        subs.set(t, [F.onChildAdded(r, f, fail), F.onChildChanged(r, f, fail), F.onChildRemoved(r, s => emit(NET + path + '/' + s.key, { bye: 1 }), fail)]);
+        const f = s => emit(path + '/' + s.key, s.val());
+        subs.set(t, [F.onChildAdded(r, f, fail), F.onChildChanged(r, f, fail), F.onChildRemoved(r, s => emit(path + '/' + s.key, { bye: 1 }), fail)]);
       } else {
-        subs.set(t, [F.onValue(r, s => { const v = s.val(); if (v && Math.abs(Date.now() - v.t) < 15000) emit(NET + path, v); }, fail)]);
+        subs.set(t, [F.onValue(r, s => { const v = s.val(); if (v && Math.abs(Date.now() - v.t) < 15000) emit(path, v); }, fail)]);
       }
     },
     unsubscribe(t) { subs.get(t)?.forEach(u => u()); subs.delete(t); },
@@ -2966,7 +2966,7 @@ setInterval(() => {
     x: S.x, y: S.y || 0, z: S.z, a: S.a, s: S.size,
     c: CARS[S.car][0], n: me(), r: getRole() + ' | ' + P.plate,
     v: Math.round(Math.abs(speed) * 3.6), col: P.col[S.car] || '',
-    k: race?.score || 0, evs: evState.score || 0
+    k: race?.score || 0, rd: race?.ready || '', evs: evState.score || 0
   });
 }, 100);
 
@@ -3102,10 +3102,10 @@ async function setMap(i) {
       for (let r = 0; r < 200 && !sp; r += 3) {
         for (let a = 0; a < 6.3 && !sp; a += 0.5) {
           const x = M.spawn[0] + Math.sin(a) * r, z = M.spawn[1] + Math.cos(a) * r, h = groundAt(x, z, M.top);
-          if (h !== null) sp = [x, h, z, 0];
+          if (h !== null) sp = [x, h, z, M.a || 0];
         }
       }
-      w.spawn = sp || [M.spawn[0], 0, M.spawn[1], 0];
+      w.spawn = sp || [M.spawn[0], 0, M.spawn[1], M.a || 0];
     }
     for (const st of stations) st.mapPlaced = -1;
     resetCar();
@@ -3182,24 +3182,36 @@ function roleAction() {
 // Sahro Poyga Xonalari
 function openRoom(r) { room = r; join(r.code); if (curSheetId === 'home') renderHomeSheet($('sheetBody')); }
 function leaveRoom() { if (!room) return; if (room.host === ID) send('r/' + room.code, { bye: 1 }); room = null; }
+const TRACK = [[68,8],[82,-11],[101,-20],[119,-11],[129,9],[139,27],[153,33],[168,23],[178,2],[180,-30],[178,-62],[170,-92],[160,-122],[176,-165],[178,-195],[160,-220],[132,-216],[118,-182],[104,-150],[82,-118],[52,-140],[28,-166],[2,-145],[-4,-105],[-14,-60],[-40,-32],[-72,-14],[-82,12],[-66,34],[-38,40],[-12,62],[-18,100],[2,136],[30,140],[48,115],[42,85],[32,52],[51,26]];
 async function startRace(r) {
   if (busy) return; busy = true;
-  const left = r.left ?? r.sec;
   if (await goMap(2) && room) {
-    let n = r.seed % 2147483646 + 1;
-    const rnd = () => (n = n * 48271 % 2147483647) / 2147483647;
-    const pts = [], w = world.spawn;
-    for (let i = 0; i < 3000 && pts.length < 60; i++) {
-      const x = w[0] + (rnd() - 0.5) * 200, z = w[2] + (rnd() - 0.5) * 200, h = groundAt(x, z, w[1] + 5);
-      if (h !== null) pts.push([x, h, z]);
-    }
-    if (!pts.length) pts.push(w);
-    race = { score: 0, pts, from: Date.now() + 4000, end: Date.now() + 4000 + left * 1000, finished: false };
-    closeSheet();
-    enterGame(); resetCar(); pole.visible = true; markRacePt();
+    const pts = TRACK.map(([x, z]) => [x, groundAt(x, z, 90) ?? 56, z]);
+    closeSheet(); enterGame(); resetCar();
+    const n = Math.max(0, room.ids.indexOf(ID)), back = 8 + Math.floor(n / 2) * 7, side = n % 2 ? 4 : -4;
+    S.x = 51 - .677 * back + .736 * side; S.z = 26.4 + .736 * back + .677 * side; S.a = 2.4;
+    S.y = groundAt(S.x, S.z, 62) ?? 56; safePos = { x: S.x, y: S.y, z: S.z };
+    race = { score: 0, pts, from: Infinity, end: Infinity, left: r.sec, loaded: Date.now(), ready: room.code, finished: false };
+    pole.visible = true; markRacePt();
   }
   busy = false;
 }
+function beginRace(ms) { race.from = Date.now() + ms; race.end = race.from + race.left * 1000; }
+const goBox = document.createElement('div');
+goBox.style.cssText = 'position:fixed;left:0;right:0;top:28%;z-index:80;text-align:center;font:900 64px system-ui;color:#ffd23f;text-shadow:0 4px 18px #000;pointer-events:none';
+document.body.append(goBox);
+let goLast = '';
+setInterval(() => {
+  if (race && race.from === Infinity && room?.host !== ID && Date.now() - race.loaded > 30000) beginRace(3900);
+  let t = '';
+  if (race) {
+    const d = race.from - Date.now();
+    t = d === Infinity ? 'O‘yinchilar kutilmoqda…' : d > 3000 ? 'Tayyorlaning!' : d > 2000 ? '1' : d > 1000 ? '2' : d > 0 ? '3' : d > -900 ? 'START!' : '';
+  }
+  if (t === goLast) return;
+  goLast = t; goBox.textContent = t; goBox.style.fontSize = t.length > 6 ? '38px' : '96px';
+  if (/^([123]|START!)$/.test(t)) SFX[t === 'START!' ? 'coin' : 'click']();
+}, 100);
 function markRacePt() {
   const p = race.pts[race.score % race.pts.length];
   dest = { x: p[0], z: p[2] }; pole.position.set(p[0], p[1] + 7, p[2]);
@@ -3689,7 +3701,7 @@ function renderHomeSheet(box) {
     const row = document.createElement('div'); row.className = 'rowBetween';
     if (room.host === ID) {
       const sb = document.createElement('button'); sb.className = 'primary'; sb.textContent = '🏁 Poygani boshlash';
-      sb.onclick = () => { room.go = Date.now(); room.seed = Math.floor(Math.random() * 1e9); };
+      sb.onclick = () => { if (room.ids.length < 2) return say('Kamida 2 o‘yinchi kerak, kuting', 'warn'); room.go = Date.now(); };
       row.append(sb);
     }
     const lb = document.createElement('button'); lb.className = 'danger'; lb.textContent = 'Xonadan chiqish';
@@ -4481,15 +4493,21 @@ setInterval(() => {
   for (const [c, r] of rooms) if (now - r.t > 5500) rooms.delete(c);
 
   if (room?.host === ID) {
-    room.ids = [ID, ...peers.keys()].slice(0, room.max); room.t = now;
-    send('r/' + room.code, { ...room, left: room.go ? Math.max(0, room.sec - (now - room.go) / 1000) : null });
-    if (room.go && !race && !busy) startRace({ ...room, left: null });
+    if (!room.go) {
+      room.ids = [ID, ...peers.keys()].slice(0, room.max);
+      if (room.ids.length >= room.max) room.go = now;
+    }
+    room.t = now;
+    if (race && race.from === Infinity && (room.ids.every(id => id === ID || peers.get(id)?.m.rd === room.code) || now - race.loaded > 20000)) beginRace(3900);
+    send('r/' + room.code, { ...room, cd: race && race.from < Infinity ? race.from - Date.now() : null });
+    if (room.go && !race && !busy) startRace(room);
   } else if (room) {
     const r = rooms.get(room.code);
     if (r) {
       room = { ...r, asked: room.asked };
       if (!r.ids.includes(ID) && now - room.asked > 3500) { say('Xona to‘lgan', 'warn'); leaveRoom(); join(null); }
       else if (r.go && r.ids.includes(ID) && !race && hub) startRace(r);
+      if (race && race.from === Infinity && typeof r.cd === 'number') beginRace(r.t + r.cd - Date.now());
     } else if (!race && now - room.asked > 5000) { say('Xona yopildi'); leaveRoom(); join(null); }
   }
   updateLiveSheet();
@@ -4498,7 +4516,7 @@ setInterval(() => {
 
   // Manzilga yetish (erkin rejim yoki poyga)
   if (race) {
-    if (now > race.from && now < race.end && Math.hypot(S.x - dest.x, S.z - dest.z) < 7) {
+    if (now > race.from && now < race.end && Math.hypot(S.x - dest.x, S.z - dest.z) < 14) {
       race.score++; cash += 80; addXP(20); SFX.coin(); markRacePt();
     }
     if (!race.finished && now > race.end) {
@@ -5536,7 +5554,7 @@ function paint() {
   if (room) {
     el('h3', side, '', `XONA ${room.code} · ${room.ids.length}/${room.max}`);
     for (const n of [me() + ' (siz)', ...[...peers.values()].map(p => String(p.m.n).slice(0, 14))]) el('div', side, 'rm', n);
-    if (room.host === ID) el('button', side, 'primary', '🏁 POYGANI BOSHLASH').onclick = () => { room.go = Date.now(); room.seed = Math.floor(Math.random() * 1e9); };
+    if (room.host === ID) el('button', side, 'primary', '🏁 POYGANI BOSHLASH').onclick = () => { if (room.ids.length < 2) return say('Kamida 2 o‘yinchi kerak, kuting', 'warn'); room.go = Date.now(); };
     el('button', side, 'danger', 'XONADAN CHIQISH').onclick = () => { leaveRoom(); join(null); sig = ''; paint(); };
     return;
   }
