@@ -728,6 +728,18 @@ addEventListener('touchmove',e=>{for(let n=e.target;n&&n!==document.body;n=n.par
 for(const t of['gesturestart','dragstart','contextmenu'])addEventListener(t,e=>e.preventDefault());
 addEventListener('pointerup',e=>{const d=document.documentElement;if(e.pointerType==='touch'&&!window.Capacitor&&!document.fullscreenElement)d.requestFullscreen?.({navigationUI:'hide'}).catch(()=>{})});
 </script>
+<style>
+#wheelUI{background:none!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 8px 14px #0009)}
+#pedalsUI .pedal{font-size:0!important;border:0!important;box-shadow:none!important;background-color:transparent!important;background-position:center bottom!important;background-size:contain!important;background-repeat:no-repeat!important}
+.actSq.on{color:#140e00!important}
+#pedalsUI .pedal i{display:none}
+#btnBrake{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2080%20130%27%3E%3Cpath%20d%3D%27M34%200h13v40L40%2062H30l4-24z%27%20fill%3D%27%232b2d31%27/%3E%3Cpath%20d%3D%27M14%2054h52l10%2064q1%208-8%208H12q-9%200-8-8z%27%20fill%3D%27%2317181a%27%20stroke%3D%27%236b7077%27%20stroke-width%3D%272%27/%3E%3Crect%20x%3D%2714%27%20y%3D%2766%27%20width%3D%2752%27%20height%3D%274%27%20rx%3D%272%27%20fill%3D%27%234a4d52%27/%3E%3Crect%20x%3D%2714%27%20y%3D%2775%27%20width%3D%2752%27%20height%3D%274%27%20rx%3D%272%27%20fill%3D%27%234a4d52%27/%3E%3Crect%20x%3D%2714%27%20y%3D%2784%27%20width%3D%2752%27%20height%3D%274%27%20rx%3D%272%27%20fill%3D%27%234a4d52%27/%3E%3Crect%20x%3D%2714%27%20y%3D%2793%27%20width%3D%2752%27%20height%3D%274%27%20rx%3D%272%27%20fill%3D%27%234a4d52%27/%3E%3Crect%20x%3D%2714%27%20y%3D%27102%27%20width%3D%2752%27%20height%3D%274%27%20rx%3D%272%27%20fill%3D%27%234a4d52%27/%3E%3Crect%20x%3D%2714%27%20y%3D%27111%27%20width%3D%2752%27%20height%3D%274%27%20rx%3D%272%27%20fill%3D%27%234a4d52%27/%3E%3C/svg%3E")!important}
+#hudClutch{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2080%20130%27%3E%3Cpath%20d%3D%27M40%200h11L48%2040l-4%2022H32l8-24z%27%20fill%3D%27%232b2d31%27/%3E%3Cpath%20d%3D%27M18%2054h44l8%2064q1%208-8%208H18q-9%200-8-8z%27%20fill%3D%27%2317181a%27%20stroke%3D%27%236b7077%27%20stroke-width%3D%272%27/%3E%3Crect%20x%3D%2719%27%20y%3D%2766%27%20width%3D%2742%27%20height%3D%274%27%20rx%3D%272%27%20fill%3D%27%234a4d52%27/%3E%3Crect%20x%3D%2719%27%20y%3D%2775%27%20width%3D%2742%27%20height%3D%274%27%20rx%3D%272%27%20fill%3D%27%234a4d52%27/%3E%3Crect%20x%3D%2719%27%20y%3D%2784%27%20width%3D%2742%27%20height%3D%274%27%20rx%3D%272%27%20fill%3D%27%234a4d52%27/%3E%3Crect%20x%3D%2719%27%20y%3D%2793%27%20width%3D%2742%27%20height%3D%274%27%20rx%3D%272%27%20fill%3D%27%234a4d52%27/%3E%3Crect%20x%3D%2719%27%20y%3D%27102%27%20width%3D%2742%27%20height%3D%274%27%20rx%3D%272%27%20fill%3D%27%234a4d52%27/%3E%3Crect%20x%3D%2719%27%20y%3D%27111%27%20width%3D%2742%27%20height%3D%274%27%20rx%3D%272%27%20fill%3D%27%234a4d52%27/%3E%3C/svg%3E")!important}
+#btnGas{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2060%20160%27%3E%3Cpath%20d%3D%27M10%206q0-4%204-4h32q4%200%204%204l5%20140q0%208-7%208H18l-13-12z%27%20fill%3D%27%2317181a%27%20stroke%3D%27%236b7077%27%20stroke-width%3D%272%27/%3E%3Crect%20x%3D%2717%27%20y%3D%2714%27%20width%3D%274%27%20height%3D%27126%27%20rx%3D%272%27%20fill%3D%27%234a4d52%27/%3E%3Crect%20x%3D%2726%27%20y%3D%2714%27%20width%3D%274%27%20height%3D%27126%27%20rx%3D%272%27%20fill%3D%27%234a4d52%27/%3E%3Crect%20x%3D%2735%27%20y%3D%2714%27%20width%3D%274%27%20height%3D%27126%27%20rx%3D%272%27%20fill%3D%27%234a4d52%27/%3E%3Crect%20x%3D%2744%27%20y%3D%2714%27%20width%3D%274%27%20height%3D%27126%27%20rx%3D%272%27%20fill%3D%27%234a4d52%27/%3E%3C/svg%3E")!important}
+#hudHand{font-size:0!important;border:0!important;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%2070%27%3E%3Cpath%20d%3D%27M6%2068l8-12h22L62%2030l12%206%2014%2024%208%208z%27%20fill%3D%27%231d1f22%27%20stroke%3D%27%236b7077%27%20stroke-width%3D%271.5%27/%3E%3Cpath%20d%3D%27M12%208q6-8%2014-3l38%2028-10%2014-40-26q-7-6-2-13z%27%20fill%3D%27%232a2c30%27%20stroke%3D%27%23777c83%27%20stroke-width%3D%271.5%27/%3E%3Ccircle%20cx%3D%2715%27%20cy%3D%2711%27%20r%3D%276%27%20fill%3D%27%23c9ced6%27/%3E%3C/svg%3E") center/contain no-repeat!important;min-width:68px;min-height:52px}
+#hudHand>*{display:none!important}
+#hudHand.on,#hudHand:active{filter:drop-shadow(0 0 8px #ff3040) brightness(1.4)}
+</style>
 </head>
 <body class="hub">
 
@@ -850,12 +862,7 @@ document.getElementById('dcNo').onclick=()=>document.getElementById('dcAd').remo
       <button class="miniAct" id="hudSigR" title="O‘ng signal">▶</button>
     </div>
     <div id="wheelUI" class="wheelTouch" aria-label="Rul">
-      <svg viewBox="0 0 140 140">
-        <circle cx="70" cy="70" r="56" fill="none" stroke="#e8eff6" stroke-width="11"/>
-        <rect x="64" y="9" width="12" height="12" rx="3" fill="#ffc93c"/>
-        <path d="M18 68h104M70 70v52" stroke="#dbe5ef" stroke-width="9" stroke-linecap="round"/>
-        <circle cx="70" cy="70" r="17" fill="#18222e" stroke="#16d9b8" stroke-width="5"/>
-      </svg>
+      <svg viewBox="0 0 200 200"><circle cx='100' cy='100' r='84' fill='none' stroke='#1b1c1f' stroke-width='25'/><circle cx='100' cy='100' r='71' fill='none' stroke='#d81f2a' stroke-width='4'/><path d='M82 17q18-4 36 0' fill='none' stroke='#e0242c' stroke-width='12'/><path d='M25 84q35-14 75-16q40 2 75 16l-4 30q-30 2-48 20l-8 42h-30l-8-42q-18-18-48-20z' fill='#222327' stroke='#3d4046' stroke-width='2'/><circle cx='100' cy='102' r='30' fill='#101113' stroke='#4a4d53' stroke-width='3'/><rect x='38' y='92' width='30' height='20' rx='6' fill='#141518' stroke='#e0242c' stroke-width='2'/><circle cx='47' cy='102' r='4' fill='#555'/><circle cx='59' cy='102' r='4' fill='#555'/><rect x='132' y='92' width='30' height='20' rx='6' fill='#141518' stroke='#e0242c' stroke-width='2'/><circle cx='141' cy='102' r='4' fill='#555'/><circle cx='153' cy='102' r='4' fill='#555'/><path d='M88 142h24l-5 30H93z' fill='#141518' stroke='#e0242c' stroke-width='2'/></svg>
     </div>
     <div id="arrowsUI">
       <button id="arrL" aria-label="Chapga">◀</button>
@@ -1997,6 +2004,7 @@ let paused = false, hub = true, cash = P.cash, dmg = 0, n2o = 100, fuel = 100, t
 let lights = false, hbOn = false, wip = false, sigL = false, sigR = false, nosOn = false, blink = false;
 let wdeg = 0, touchSteer = null, lastSp = 0;
 const WMAX = 270;
+let hbRec = 0, rollA = 0, lead = 0, keyT = 0;
 const GEARS = { A: ['P', 'R', 'N', 'D'], M: ['R', 'N', '1', '2', '3', '4', '5'] };
 const ped = { gas: { v: 0 }, brake: { v: 0 }, clutch: { v: 0 } };
 const val = n => ped[n]?.v || 0;
@@ -2236,12 +2244,14 @@ function turnWheel(dt) {
   if (touchSteer !== null) {
     wdeg = clamp(touchSteer * WMAX, -WMAX, WMAX);
   } else if (k) {
-    const rate = 420 + O.sens * 3.6;
+    keyT += dt; // bosib turilgan sari kuchayadi
+    const rate = (90 + O.sens * 2.6) * (1 + 2.5 * Math.min(1, keyT / 0.45)) * (wdeg * k < 0 ? 2.2 : 1);
     wdeg = clamp(wdeg + k * rate * dt, -WMAX, WMAX);
   } else {
     const retRate = 4.5 + O.ret * 0.08;
     wdeg *= Math.exp(-dt * retRate);
   }
+  if (!k || wdeg * k < 0) keyT = 0;
   turnV = -wdeg / WMAX;
   const wSvg = $('wheelUI').querySelector('svg');
   if (wSvg) wSvg.style.transform = `rotate(${wdeg}deg)`;
@@ -2262,20 +2272,31 @@ function collideWorld(ox, oz, dt) {
   }
 
   if (h === null || hitWall) {
-    if (Math.abs(speed) > 4.5) {
-      const hitDmg = Math.abs(speed) * 0.52;
+    // f: 0 = yonlab tegish, 1 = to'g'ridan urilish
+    let f = 1, nx = 0, nz = 0, vn = 0;
+    if (hitWall) {
+      const nLen = Math.hypot(hitWall.nx, hitWall.nz) || 1;
+      nx = hitWall.nx / nLen; nz = hitWall.nz / nLen;
+      vn = vx * nx + vz * nz;
+      f = Math.min(1, Math.abs(vn) / (Math.hypot(vx, vz) || 1));
+    }
+    const power = Math.abs(speed) * f;
+    if (power > 4.5) {
+      const hitDmg = power * 0.52;
       dmg = Math.min(100, dmg + hitDmg);
       SFX.crash(hitDmg);
       if (hitDmg > 3.5) bankDrift(true);
     }
     if (hitWall) {
-      // Sirpanuvchi to'qnashuv — devorga yopishib qolmaslik uchun
       S.x = ox; S.z = oz;
-      const nLen = Math.hypot(hitWall.nx, hitWall.nz) || 1;
-      const nx = hitWall.nx / nLen, nz = hitWall.nz / nLen;
-      const vn = vx * nx + vz * nz;
-      vx -= nx * vn * 1.15; vz -= nz * vn * 1.15;
-      speed *= 0.35;
+      if (f < 0.7) { // devor bo'ylab sirpanish
+        vx -= nx * vn; vz -= nz * vn;
+        S.a = Math.atan2(vx * dir, vz * dir);
+        speed *= 1 - 0.7 * f * f;
+      } else {
+        vx -= nx * vn * 1.15; vz -= nz * vn * 1.15;
+        speed *= 0.3;
+      }
     } else {
       S.x = safePos.x; S.y = safePos.y; S.z = safePos.z;
       speed = vx = vz = 0;
@@ -2314,15 +2335,17 @@ function step(dt) {
   }
 
   turnWheel(dt);
-  const targetSteer = turnV * (0.72 + gripLvl * 0.03) / (1 + Math.abs(speed) / (hb ? 42 : 24));
+  hbRec = hb ? 1 : Math.max(0, hbRec - dt * 2); // ushlanish 0.5 s ichida qaytadi
+  const av = Math.abs(speed), lim0 = 1 + av / 24, lim1 = 1 + av / 26 + av * av / 1100;
+  const targetSteer = turnV * (0.72 + gripLvl * 0.03) / (lim1 + (1 + av / 42 - lim1) * hbRec);
   const sensRate = 3 + O.sens * 0.1;
   const retRate = 3 + O.ret * 0.14;
   steer += (targetSteer - steer) * Math.min(1, dt * (targetSteer ? sensRate : retRate));
 
   const scale = S.size / 100;
-  S.a += speed * Math.tan(steer) / (2.55 * Math.max(0.7, scale)) * (hb ? 1.38 : 1) * dt;
+  S.a += speed * Math.tan(steer) / (2.55 * Math.max(0.7, scale)) * (1 + 0.38 * hbRec) * dt;
 
-  const gripVal = Math.min(1, dt * (hb ? 1.85 : 8.5 + gripLvl * 1.1));
+  const gripVal = Math.min(1, dt * (1.85 + (6.65 + gripLvl * 1.1) * (1 - hbRec)));
   vx += (Math.sin(S.a) * speed - vx) * gripVal;
   vz += (Math.cos(S.a) * speed - vz) * gripVal;
   const ox = S.x, oz = S.z;
@@ -2382,11 +2405,13 @@ function step(dt) {
     p.traverse(o => { if (o.userData.pedal && o.material?.emissive) o.material.emissive.setHex(valP > 0.1 ? (p.name === 'gas' ? 0x16d9b8 : 0xff3040) : 0); });
   }
   for (const w of wheels) { w.o.rotation.x += speed * dt / (w.r * scale); if (w.front) w.o.rotation.y = steer; }
-  body.rotation.z = steer * Math.min(Math.abs(speed), 30) * 0.004;
+  const yawV = speed * Math.tan(steer) / 2.55;
+  rollA += (clamp(speed * yawV * 0.0045, -0.075, 0.075) - rollA) * Math.min(1, dt * 5);
+  body.rotation.z = rollA;
   if (wheelRim) wheelRim.o.quaternion.setFromAxisAngle(wheelRim.axis, turnV * 4.7);
   // og'irlik ko'chishi: tezlanishda orqaga, tormozda oldinga egiladi
   const acc = (speed - lastSp) / Math.max(dt, .001); lastSp = speed;
-  body.rotation.x += (clamp(-acc * .0022, -.025, .035) - body.rotation.x) * Math.min(1, dt * 6);
+  body.rotation.x += (clamp(-acc * .0038, -.04, .055) - body.rotation.x) * Math.min(1, dt * 6);
 
   const braking = val('brake') > 0.1 || hb > 0;
   for (const t of tailGlow) {
@@ -2400,12 +2425,13 @@ function step(dt) {
 
   // Kamera
   const baseFov = cam.aspect < 1 ? 72 : 58;
-  const speedFovAdd = (nosReady ? 7 : 0) + Math.min(6, kmh / 45);
+  const speedFovAdd = (nosReady ? 7 : 0) + Math.min(14, kmh / 14);
+  lead += (clamp(yawV * 0.16, -0.22, 0.22) - lead) * Math.min(1, dt * 3);
   if (S.cam === 3 && eye) {
     car.updateMatrixWorld(true);
     const want = new T.Vector3(); body.localToWorld(want.copy(eye));
     const c = Math.cos(lookPitch);
-    const lk = new T.Vector3(eye.x + Math.sin(lookYaw) * c, eye.y + Math.sin(lookPitch), eye.z + Math.cos(lookYaw) * c);
+    const lk = new T.Vector3(eye.x + Math.sin(lookYaw + lead) * c, eye.y + Math.sin(lookPitch), eye.z + Math.cos(lookYaw + lead) * c);
     body.localToWorld(lk);
     cam.position.copy(want); cam.lookAt(lk);
     const tf = (cam.aspect < 1 ? 82 : 70) * fovZoom + speedFovAdd * 0.4;
@@ -2414,8 +2440,8 @@ function step(dt) {
   } else {
     const v = VIEWS[S.cam] || VIEWS[0];
     if (followA === null) followA = S.a;
-    followA += Math.atan2(Math.sin(S.a - followA), Math.cos(S.a - followA)) * (1 - Math.exp(-dt * 5.5));
-    const yaw = (S.cam === 2 ? 0 : followA) + yawOff, p = v.pitch + pitchOff;
+    followA += Math.atan2(Math.sin(S.a - followA), Math.cos(S.a - followA)) * (1 - Math.exp(-dt * 4));
+    const yaw = (S.cam === 2 ? 0 : followA + lead) + yawOff, p = v.pitch + pitchOff;
     const d = v.d * zoom * (v.scale ? 0.75 + 0.45 * S.size / 100 : 1);
     cam.position.set(S.x - Math.sin(yaw) * Math.cos(p) * d, (S.y || 0) + 0.65 + Math.sin(p) * d, S.z - Math.cos(yaw) * Math.cos(p) * d);
     cam.lookAt(S.x, (S.y || 0) + 0.65, S.z);
@@ -3136,7 +3162,7 @@ function enterGame() {
   const def = currentEvent();
   showBanner(`${def.icon} JONLI EVENT: ${def.name.toUpperCase()}`, def.desc, 4200);
   if (!localStorage.getItem('uzrp-guide')) {
-    setTimeout(() => toast('💡 Maslahat: MOTOR’ni bosing, tormozni bosib richagni D ga suring. Har 5 minutda yangi event!', 'good'), 2000);
+    setTimeout(() => toast(mode === 'M' ? '💡 Maslahat: MOTOR’ni bosing, nuftani oxirigacha bosib 1-uzatmani qo‘ying, so‘ng gaz bering va nuftani asta qo‘yib yuboring.' : '💡 Maslahat: MOTOR’ni bosing, tormozni bosib richagni D ga suring. Har 5 minutda yangi event!', 'good'), 2000);
     try { localStorage.setItem('uzrp-guide', '1'); } catch {}
   }
 }
@@ -5112,7 +5138,7 @@ for (const [b, key] of list) {
 setInterval(() => {
   if (hub) return;
   buildGearBox(); clutch.hidden = mode !== 'M';
-  for (const [b, , n, c] of list) b.style.background = `linear-gradient(to top, rgba(${c},.85) ${ped[n].v * 100}%, rgba(${c},.18) ${ped[n].v * 100}%)`;
+  for (const [b, , n, c] of list) b.style.filter = ped[n].v > .03 ? `drop-shadow(0 0 ${4 + ped[n].v * 10}px rgb(${c})) brightness(${1 + ped[n].v * .5})` : '';
 }, 60);
 }
 
