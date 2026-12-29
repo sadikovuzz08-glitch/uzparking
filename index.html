@@ -731,6 +731,19 @@ addEventListener('pointerup',e=>{const d=document.documentElement;if(e.pointerTy
 </head>
 <body class="hub">
 
+<div id="dcAd" style="position:fixed;inset:0;z-index:2147483647;background:#05070ee6;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif">
+<div style="width:min(440px,92vw);max-height:96vh;overflow:auto;box-sizing:border-box;padding:18px 22px;border-radius:22px;text-align:center;color:#fff;background:linear-gradient(145deg,#5865f2,#2b2f77 60%,#151833);box-shadow:0 0 60px #5865f288">
+<div style="font-size:34px">🎮</div><div style="font-size:22px;font-weight:900">Discord kanalimizga qo‘shiling!</div>
+<p style="margin:8px 0;font-size:14px;line-height:1.45;color:#dfe3ff">Yangiliklar, yangi mashinalar, sovg‘alar va do‘stlar bilan o‘yin.</p>
+<div style="background:#0005;border-radius:12px;padding:8px;font-size:14px;user-select:text"><b>discord.gg/WpBYfXazV</b></div>
+<div style="display:flex;gap:8px;margin-top:12px">
+<button id="dcGo" style="flex:2;padding:12px;border:0;border-radius:12px;background:#fff;color:#3b46c4;font-weight:900;font-size:15px">Discordga o‘tish</button>
+<button id="dcNo" style="flex:1;padding:12px;border:1px solid #fff6;border-radius:12px;background:none;color:#fff">Yopish</button></div></div></div>
+<script>
+{const DISCORD='https://discord.gg/WpBYfXazV';
+document.getElementById('dcGo').onclick=()=>{navigator.userAgent.includes('UzParkingApk')?location.href=DISCORD:window.open(DISCORD,'_blank')};
+document.getElementById('dcNo').onclick=()=>document.getElementById('dcAd').remove();}
+</script>
 <!-- SPLASH -->
 <div id="splash">
   <div class="sp-logo">UZ <span>PARKING</span> <em>RP</em></div>
@@ -2040,7 +2053,7 @@ addEventListener('blur', clearInputs);
 
 function shift(g) {
   if (g === gear) return;
-  if (mode === 'A' && gear === 'P' && val('brake') < .2) return say('P dan chiqish uchun tormozni bosing', 'warn');
+  if (mode === 'A' && gear === 'P' && val('brake') < .2 && !matchMedia('(pointer:coarse)').matches) return say('P dan chiqish uchun tormozni bosing', 'warn');
   if (mode === 'M' && on && g !== 'N' && val('clutch') < 0.75) return say('Avval nuftani oxirigacha bosing', 'warn');
   if ((g === 'R' && speed > 1.8) || (g === 'P' && Math.abs(speed) > 1.5) || (!'RNP'.includes(g) && speed < -1.8)) return say('Avval to‘xtang', 'warn');
   gear = g; handT = 0.8; SFX.click();
