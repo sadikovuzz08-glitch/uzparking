@@ -38,13 +38,13 @@
         "lvl"
       ],
       "$uid": {
-        ".write": "(auth != null && auth.token.email === 'sadikovuz08@gmail.com' && auth.token.email_verified === true) || (auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && auth.uid === $uid && !root.child('uzrpban').child(auth.uid).exists())",
+        ".write": "(auth != null && (auth.token.email === 'sadikovuz08@gmail.com' || auth.token.email === 'sadikovuzz08@gmail.com' || auth.token.email === 'ranoxonbegmatova7@gmail.com') && auth.token.email_verified === true) || (auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && auth.uid === $uid && !root.child('uzrpban').child(auth.uid).exists())",
         ".validate": "newData.hasChildren(['n','cash','wins','lvl']) && newData.child('n').isString() && newData.child('n').val().length <= 40 && newData.child('cash').isNumber() && newData.child('wins').isNumber() && newData.child('lvl').isNumber()"
       }
     },
     "uzrpconfig": {
       ".read": true,
-      ".write": "auth != null && auth.token.email === 'sadikovuz08@gmail.com' && auth.token.email_verified === true"
+      ".write": "auth != null && (auth.token.email === 'sadikovuz08@gmail.com' || auth.token.email === 'sadikovuzz08@gmail.com' || auth.token.email === 'ranoxonbegmatova7@gmail.com') && auth.token.email_verified === true"
     },
     "uzrpsold": {
       ".read": true,
@@ -65,7 +65,7 @@
         ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous'",
         ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && auth.uid === $uid"
       },
-      ".read": "auth != null && auth.token.email === 'sadikovuz08@gmail.com' && auth.token.email_verified === true"
+      ".read": "auth != null && (auth.token.email === 'sadikovuz08@gmail.com' || auth.token.email === 'sadikovuzz08@gmail.com' || auth.token.email === 'ranoxonbegmatova7@gmail.com') && auth.token.email_verified === true"
     },
     "uzrpweek": {
       "$week": {
@@ -74,16 +74,16 @@
           ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && auth.uid === $uid && !root.child('uzrpban').child(auth.uid).exists()",
           ".validate": "newData.child('n').isString() && newData.child('n').val().length <= 40 && newData.child('score').isNumber() && newData.child('score').val() <= 20000"
         },
-        ".write": "auth != null && auth.token.email === 'sadikovuz08@gmail.com' && auth.token.email_verified === true"
+        ".write": "auth != null && (auth.token.email === 'sadikovuz08@gmail.com' || auth.token.email === 'sadikovuzz08@gmail.com' || auth.token.email === 'ranoxonbegmatova7@gmail.com') && auth.token.email_verified === true"
       }
     },
     "uzrpadmin": {
       ".read": true,
-      ".write": "auth != null && auth.token.email === 'sadikovuz08@gmail.com' && auth.token.email_verified === true"
+      ".write": "auth != null && (auth.token.email === 'sadikovuz08@gmail.com' || auth.token.email === 'sadikovuzz08@gmail.com' || auth.token.email === 'ranoxonbegmatova7@gmail.com') && auth.token.email_verified === true"
     },
     "uzrpban": {
-      ".read": "auth != null && auth.token.email === 'sadikovuz08@gmail.com' && auth.token.email_verified === true",
-      ".write": "auth != null && auth.token.email === 'sadikovuz08@gmail.com' && auth.token.email_verified === true",
+      ".read": "auth != null && (auth.token.email === 'sadikovuz08@gmail.com' || auth.token.email === 'sadikovuzz08@gmail.com' || auth.token.email === 'ranoxonbegmatova7@gmail.com') && auth.token.email_verified === true",
+      ".write": "auth != null && (auth.token.email === 'sadikovuz08@gmail.com' || auth.token.email === 'sadikovuzz08@gmail.com' || auth.token.email === 'ranoxonbegmatova7@gmail.com') && auth.token.email_verified === true",
       "$uid": {
         ".read": "auth != null && auth.uid === $uid"
       }
@@ -91,7 +91,7 @@
     "uzrpcmd": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "(auth != null && auth.token.email === 'sadikovuz08@gmail.com' && auth.token.email_verified === true) || (auth != null && auth.uid === $uid && !newData.exists())"
+        ".write": "(auth != null && (auth.token.email === 'sadikovuz08@gmail.com' || auth.token.email === 'sadikovuzz08@gmail.com' || auth.token.email === 'ranoxonbegmatova7@gmail.com') && auth.token.email_verified === true) || (auth != null && auth.uid === $uid && !newData.exists())"
       }
     },
     "uzrpnames": {

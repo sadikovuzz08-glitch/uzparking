@@ -21,8 +21,19 @@ label{background:#10161f;border-radius:8px;padding:4px 4px 4px 10px}label input{
 </style><style>:root{--line:#24344f}html,body{background:#0a1020}body{gap:8px;padding:8px;box-sizing:border-box}
 header,aside{background:#121b2e!important;border:1px solid var(--line)!important;border-radius:14px}main{border-radius:14px;overflow:hidden}
 button,input,select{border-radius:10px;transition:background .15s}button:hover{background:#2a3a5c}button.on:hover,.p:hover{background:#ffe066}
-aside h3{color:#8fb4ff;border-bottom:1px solid var(--line);padding-bottom:6px}#gate{border-radius:0}</style></head><body>
-<div id="gate"><h2>UzParking Studio</h2><button class="p" id="login">Google bilan kirish (faqat owner)</button><div id="why"></div></div>
+aside h3{color:#8fb4ff;border-bottom:1px solid var(--line);padding-bottom:6px}#gate{border-radius:0}</style><style>
+html,body{background:radial-gradient(circle at 50% -10%,#24365f,#070b16 65%)!important}
+header,aside{background:#111a2fe6!important;box-shadow:0 12px 30px #0007}
+header{border-bottom:2px solid #ffd21f!important}
+main{border:1px solid #30466f;box-shadow:inset 0 0 40px #0008}
+button{font-weight:700}button:active{transform:scale(.96)}
+button.on,.p{background:linear-gradient(135deg,#ffd21f,#ff9d1f)!important;border-color:transparent!important;color:#1a1000!important}
+aside h3{color:#ffd21f!important;text-transform:uppercase;letter-spacing:.08em;font-size:12px}
+#cars button{background:linear-gradient(160deg,#22304f,#141d33);border-radius:14px}
+input,select{background:#0a1224!important}
+#gate h2{font-size:34px;background:linear-gradient(90deg,#ffd21f,#16d9b8);-webkit-background-clip:text;background-clip:text;color:transparent}
+</style></head><body>
+<div id="gate"><h2>UzParking Studio</h2><button class="p" id="login">Google bilan kirish (faqat admin)</button><div id="why"></div></div>
 <header id="bar"></header><aside><h3>O‘yindagi mashinalar</h3><div id="cars"></div><h3>Repodagi modellar</h3><div id="files"></div><h3>Qismlar</h3><div id="parts"></div></aside><main></main><aside id="side"></aside>
 <script type="module">
 import * as T from 'three';
@@ -41,11 +52,11 @@ const app=initializeApp({
   messagingSenderId: "882874495142",
   appId: "1:882874495142:web:3417125e08bef23ae34467",
   databaseURL: "https://boks-63aae-default-rtdb.firebaseio.com"
-}),au=U.getAuth(app),db=D.getDatabase(app),$=i=>document.getElementById(i),OWNER='sadikovuz08@gmail.com';
+}),au=U.getAuth(app),db=D.getDatabase(app),$=i=>document.getElementById(i),OWNERS=['sadikovuz08@gmail.com','sadikovuzz08@gmail.com','ranoxonbegmatova7@gmail.com'];
 const el=(tag,p,text='',cls='')=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;p.append(e);return e};
 const say=t=>$('msg').textContent=t;
 $('login').onclick=()=>U.signInWithPopup(au,new U.GoogleAuthProvider()).catch(e=>$('why').textContent=e.code);
-U.onAuthStateChanged(au,u=>{const ok=u?.email===OWNER&&u.emailVerified;$('gate').hidden=ok;if(u&&!ok)$('why').textContent=u.email+' owner emas';if(ok){list();cars()}});
+U.onAuthStateChanged(au,u=>{const ok=OWNERS.includes(u?.email)&&u.emailVerified;$('gate').hidden=ok;if(u&&!ok)$('why').textContent=u.email+' owner emas';if(ok){list();cars()}});
 const main=document.querySelector('main'),R=new T.WebGLRenderer({antialias:true});main.append(R.domElement);
 const scene=new T.Scene();scene.background=new T.Color(0x151b20);const cam=new T.PerspectiveCamera(45,1,.1,5000);cam.position.set(6,4,8);
 scene.add(new T.HemisphereLight(0xffffff,0x334455,2.2));const sun=new T.DirectionalLight(0xffffff,2);sun.position.set(5,10,7);scene.add(sun);

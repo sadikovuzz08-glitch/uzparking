@@ -740,6 +740,23 @@ addEventListener('pointerup',e=>{const d=document.documentElement;if(e.pointerTy
 #hudHand>*{display:none!important}
 #hudHand.on,#hudHand:active{filter:drop-shadow(0 0 8px #ff3040) brightness(1.4)}
 </style>
+<style>
+#adTop{position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 52px);left:170px;padding:7px 13px;border:0;border-radius:99px;background:linear-gradient(135deg,#ffd21f,#ff8a1f);color:#1a1000;font-weight:900;font-size:12px;box-shadow:0 6px 18px #0008}
+#adTop[hidden]{display:none}
+#admin:not(.login){width:min(520px,100%)!important;background:linear-gradient(165deg,#16213a,#0a1020 70%)!important;box-shadow:-20px 0 50px #000a}
+#admin header h2{background:linear-gradient(90deg,#ffd21f,#16d9b8);-webkit-background-clip:text;background-clip:text;color:transparent}
+#admin .acard{background:#ffffff0a!important;border:1px solid #ffffff1a!important;border-radius:16px!important;padding:14px!important}
+#admin>button{margin:6px 12px 0;border-radius:12px;min-height:40px;font-weight:800}
+#admin input{border-radius:10px;background:#0a1224;color:#fff;border:1px solid #2b3c60;padding:8px 10px}
+#own{flex:1;min-height:0;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;touch-action:pan-y}
+#own>*{flex:none}#own button{border-radius:10px;padding:8px 11px;font-weight:700}
+.pl{margin-top:8px;padding:11px;border-radius:14px;background:#0d1730;border:1px solid #26385e}
+.pl.blk{border-color:#ff525c;background:#2a1018}
+.ph{display:flex;gap:10px;align-items:center}.ph strong{display:block;font-size:15px}.ph small{color:#9fb3d9}
+.av{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;font-size:18px}
+.av.on{box-shadow:0 0 0 3px #22e08a}
+.pa{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.pa input{width:90px}
+</style>
 </head>
 <body class="hub">
 
@@ -4639,15 +4656,7 @@ const repoList = () => fetch('https://api.github.com/repos/sadikovuzz08-glitch/u
   .catch(() => { say('GitHub ro‘yxati olinmadi', 'warn'); return []; });
 
 let adTab = 'Umumiy', carForm = null;
-function loginAdmin() {
-  A.hidden = false; A.className = 'login'; A.textContent = '';
-  const c = mkEl('div', A, { className: 'acard', style: 'width:min(320px,88vw)' });
-  mkEl('h2', c, { textContent: '🔒 Admin panel' });
-  const p = mkEl('input', c, { type: 'password', placeholder: 'Parol', autocomplete: 'off' });
-  const go_ = () => { if (p.value !== '$uzp') return say('Parol xato', 'warn'); sessionStorage.setItem('uzrp-admin', '1'); panelA(); };
-  p.onkeydown = e => { if (e.key === 'Enter') go_(); };
-  aBtn(c, 'Kirish', go_, 'primary'); aBtn(c, 'Yopish', closeAdmin); p.focus();
-}
+function loginAdmin() { say('Admin hisobi bilan kiring', 'warn'); }
 function closeAdmin() { stopEdit(); A.hidden = true; history.replaceState(null, '', location.pathname); }
 function panelA() {
   stopEdit(); A.hidden = false; A.className = ''; A.textContent = '';
@@ -5228,8 +5237,8 @@ let last = performance.now();
 
 // ===== OWNER PANEL =====
 {
-const OWNER = 'sadikovuz08@gmail.com';
-const isOwner = () => { const u = mq?.x?.au.currentUser; return !!u && u.email === OWNER && u.emailVerified; };
+const OWNERS = ['sadikovuz08@gmail.com','sadikovuzz08@gmail.com','ranoxonbegmatova7@gmail.com'];
+const isOwner = () => { const u = mq?.x?.au.currentUser; return !!u && OWNERS.includes(u.email) && u.emailVerified; };
 const el = (tag, parent, text = '') => { const e = document.createElement(tag); e.textContent = text; parent.append(e); return e; };
 const ref = path => mq.x.D.ref(mq.x.db, path);
 const act = (fn, ok = 'Bajarildi') => fn().then(() => toast(ok, 'good')).catch(() => say('Ruxsat yo‘q. Yangi qoidalarni qo‘ying', 'warn'));
@@ -5267,13 +5276,17 @@ async function owner() {
     el('p', list, `Jami: ${Object.keys(bs).length} · onlayn: ${Object.values(on).filter(v => Date.now() - v.t < 40000).length}`);
     const show = () => {
       rows.textContent = '';
-      Object.entries(bs).filter(([, v]) => v.n.toLowerCase().includes(find.value.toLowerCase())).slice(0, 40).forEach(([id, v]) => {
-        const r = el('div', rows); el('span', r, `${v.n} · ${v.cash} · LVL ${v.lvl}${ban[id] ? ' · BLOK' : ''} `);
-        const n = input(r, 'son');
+      Object.entries(bs).filter(([, v]) => v.n.toLowerCase().includes(find.value.toLowerCase())).sort((a, b) => b[1].cash - a[1].cash).slice(0, 40).forEach(([id, v]) => {
+        const r = el('div', rows); r.className = 'pl' + (ban[id] ? ' blk' : '');
+        const h = el('div', r); h.className = 'ph';
+        el('b', h, (v.n[0] || '?').toUpperCase()).className = on[id] && Date.now() - on[id].t < 40000 ? 'av on' : 'av';
+        const i = el('div', h); el('strong', i, v.n); el('small', i, `💰 ${fmt(v.cash)} · ⭐ LVL ${v.lvl} · 🏆 ${v.wins}${ban[id] ? ' · ⛔ BLOK' : ''}`);
+        const acts = el('div', r); acts.className = 'pa';
+        const n = input(acts, 'Miqdor'); n.type = 'number';
         const cmd = type => act(() => mq.x.D.set(ref('uzrpcmd/' + id), { id: Date.now(), type, val: +n.value || 0 }));
-        button(r, '± Pul', () => cmd('cash')); button(r, 'Daraja', () => cmd('lvl'));
-        button(r, ban[id] ? 'Blokdan chiqarish' : 'Bloklash', () => confirm2(r, () => act(() => mq.x.D.set(ref('uzrpban/' + id), ban[id] ? null : true)).then(owner)));
-        button(r, 'Reytingdan o‘chirish', () => confirm2(r, () => act(() => mq.x.D.remove(ref('uzrpboard/' + id))).then(owner)));
+        button(acts, '💰 ± Pul', () => cmd('cash')); button(acts, '⭐ Daraja', () => cmd('lvl'));
+        button(acts, ban[id] ? '✅ Blokdan chiqarish' : '⛔ Bloklash', () => confirm2(acts, () => act(() => mq.x.D.set(ref('uzrpban/' + id), ban[id] ? null : true)).then(owner)));
+        button(acts, '🗑 Reytingdan', () => confirm2(acts, () => act(() => mq.x.D.remove(ref('uzrpboard/' + id))).then(owner)));
       });
     };
     find.oninput = show; show();
@@ -5281,6 +5294,17 @@ async function owner() {
 }
 const weekKey = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.toLocaleDateString('sv'); };
 function confirm2(parent, yes) { const b = el('button', parent, 'Tasdiqlaysizmi? Ha'); b.onclick = () => { b.remove(); yes(); }; setTimeout(() => b.remove(), 4000); }
+const top_ = el('button', document.body, '🛡 Admin panel'); top_.id = 'adTop'; top_.hidden = true;
+top_.onclick = async () => {
+  const u = mq?.x?.au.currentUser; if (!u) return;
+  if (!u.emailVerified) { await u.reload().catch(() => {}); await u.getIdToken(true).catch(() => {}); }
+  if (isOwner()) return panelA();
+  mq.x.U.sendEmailVerification(u).then(() => say('Emailga tasdiqlash xati yuborildi. Tasdiqlab, yana bosing', 'warn')).catch(() => say('Avval emailingizni tasdiqlang', 'warn'));
+};
+setInterval(() => {
+  const u = mq?.x?.au.currentUser; top_.hidden = !(u && OWNERS.includes(u.email)) || !A.hidden;
+  if (isOwner()) sessionStorage.setItem('uzrp-admin', '1'); else sessionStorage.removeItem('uzrp-admin');
+}, 700);
 // o'yinchi tomoni
 const veil = el('div', document.body); veil.id = 'veil'; veil.hidden = true;
 let joined = null, closed = '', banned = false;
