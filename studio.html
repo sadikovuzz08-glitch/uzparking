@@ -5,9 +5,22 @@ button,input,select{font:inherit;background:#0b0f12;color:#eef;border:1px solid 
 aside button{display:block;width:100%;margin:3px 0;text-align:left}label{display:flex;justify-content:space-between;gap:6px;margin:5px 0;align-items:center}label input{width:130px}h3{margin:10px 0 4px}
 #gate{position:fixed;inset:0;background:#0b0d10;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;z-index:9}#gate[hidden]{display:none}#msg{margin-left:auto;color:#ffd23f}
 @media(max-width:800px){body{grid-template:auto 45vh 1fr/1fr 1fr}header{grid-column:1/-1}main{grid-column:1/-1;grid-row:2}}</style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head><body>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script><style>
+:root{--line:#2a3546;--y:#ffd21f}
+html,body{background:#10141b;font:13px/1.35 system-ui}body{grid-template:auto 1fr/260px 1fr 300px}
+header{background:#171e29;border-bottom:3px solid var(--y);padding:10px 12px}
+aside{background:#171e29;padding:12px;scrollbar-width:thin}#side{border-left:1px solid var(--line)}
+h3{font-size:14px;margin:16px 0 8px}
+button,input,select{background:#202a39;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+button:hover{border-color:var(--y)}:focus-visible{outline:2px solid var(--y)}button.on{background:var(--y);color:#111}
+.p{background:var(--y);color:#111;font-weight:700}aside button{margin:4px 0;padding:8px 10px}
+#cars{display:grid;grid-template-columns:1fr 1fr;gap:6px}#cars button{margin:0;min-height:52px;font-weight:700}
+label{background:#10161f;border-radius:8px;padding:4px 4px 4px 10px}label input{width:120px}
+#gate{background:radial-gradient(circle at 50% 30%,#26334a,#10141b 70%)}
+@media(max-width:800px){body{grid-template:auto 45vh 1fr/1fr 1fr}header{max-height:90px;overflow:auto}}
+</style></head><body>
 <div id="gate"><h2>UzParking Studio</h2><button class="p" id="login">Google bilan kirish (faqat owner)</button><div id="why"></div></div>
-<header id="bar"></header><aside><h3>Repodagi modellar</h3><div id="files"></div><h3>Qismlar</h3><div id="parts"></div></aside><main></main><aside id="side"></aside>
+<header id="bar"></header><aside><h3>O‘yindagi mashinalar</h3><div id="cars"></div><h3>Repodagi modellar</h3><div id="files"></div><h3>Qismlar</h3><div id="parts"></div></aside><main></main><aside id="side"></aside>
 <script type="module">
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -29,7 +42,7 @@ const app=initializeApp({
 const el=(tag,p,text='',cls='')=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;p.append(e);return e};
 const say=t=>$('msg').textContent=t;
 $('login').onclick=()=>U.signInWithPopup(au,new U.GoogleAuthProvider()).catch(e=>$('why').textContent=e.code);
-U.onAuthStateChanged(au,u=>{const ok=u?.email===OWNER&&u.emailVerified;$('gate').hidden=ok;if(u&&!ok)$('why').textContent=u.email+' owner emas';if(ok)list()});
+U.onAuthStateChanged(au,u=>{const ok=u?.email===OWNER&&u.emailVerified;$('gate').hidden=ok;if(u&&!ok)$('why').textContent=u.email+' owner emas';if(ok){list();cars()}});
 const main=document.querySelector('main'),R=new T.WebGLRenderer({antialias:true});main.append(R.domElement);
 const scene=new T.Scene();scene.background=new T.Color(0x151b20);const cam=new T.PerspectiveCamera(45,1,.1,5000);cam.position.set(6,4,8);
 scene.add(new T.HemisphereLight(0xffffff,0x334455,2.2));const sun=new T.DirectionalLight(0xffffff,2);sun.position.set(5,10,7);scene.add(sun);
@@ -37,7 +50,7 @@ const grid=new T.GridHelper(20,20,0x3a474e,0x222a30),front=new T.ArrowHelper(new
 const orbit=new OrbitControls(cam,R.domElement),tc=new TransformControls(cam,R.domElement);scene.add(tc);tc.addEventListener('dragging-changed',e=>{orbit.enabled=!e.value;e.value?before=snap(sel):commit(sel,before)});
 const holder=new T.Group(),fit=new T.Group();fit.add(holder);scene.add(fit);
 let model=null,sel=null,name='',isMap=false,undo=[],C={},box;
-let redo=[],clip=null,before,gone=new Set();
+let base=null,redo=[],clip=null,before,gone=new Set();
 const snap=o=>o&&[o.position.clone(),o.quaternion.clone(),o.scale.clone()];
 const put=(o,s)=>{o.position.copy(s[0]);o.quaternion.copy(s[1]);o.scale.copy(s[2])};
 const act=(go,back)=>{go();undo.push([go,back]);redo=[];parts();side()};
@@ -60,15 +73,24 @@ function pick(o){sel=o;o?tc.attach(o):tc.detach();box?.removeFromParent();if(o){
 let down;R.domElement.onpointerdown=e=>down=[e.clientX,e.clientY];
 R.domElement.onpointerup=e=>{if(!model||tc.dragging||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const r=R.domElement.getBoundingClientRect(),ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);pick(ray.intersectObject(model,true).find(h=>h.object.visible)?.object||null)};
 function parts(){const p=$('parts');p.textContent='';let n=0;model?.traverse(o=>{if(o.isMesh&&n++<300){const b=el('button',p,(o.visible?'● ':'○ ')+(o.name||'qism '+n),o===sel?'on':'');b.onclick=()=>pick(o)}})}
-async function open(url,file,map){say('Yuklanmoqda…');try{const g=await new GLTFLoader().loadAsync(url);holder.clear();pick(null);model=g.scene;model.userData.ry=model.rotation.y;holder.add(model);undo=[];redo=[];gone=new Set();name=file.replace(/\.glb$/i,'');isMap=map??/garage|race|city|map|simulator|track/i.test(name);
+async function open(url,file,map,car){say('Yuklanmoqda…');try{const g=await new GLTFLoader().loadAsync(url);holder.clear();pick(null);model=g.scene;base=car||null;if(base?.i===0){model.updateMatrixWorld(true);let low=1e9;const a=[];model.traverse(x=>{if(x.isMesh){const b=new T.Box3().setFromObject(x);a.push([x,b]);if(/tire/i.test(x.name))low=Math.min(low,b.min.y)}});for(const [x,b] of a)if(b.min.y<low-.15){x.visible=false;x.userData.auto=1}model.rotation.y+=Math.PI}model.userData.ry=model.rotation.y;holder.add(model);undo=[];redo=[];gone=new Set();name=file.replace(/\.glb$/i,'');isMap=map??/garage|race|city|map|simulator|track/i.test(name);
   const snap=await D.get(D.ref(db,`uzrpconfig/${isMap?'maps':'cars'}/${name}`)).catch(()=>null);
   C={name,price:5000,speed:180,limit:0,len:4.5,rot:0,y:0,sx:1,sy:1,metal:-1,rough:-1,color:'',hide:[],k:1,spawnX:0,spawnZ:0,...snap?.val()};if(C.spawn)[C.spawnX,C.spawnZ]=C.spawn;
+  if(base){const s=(await D.get(D.ref(db,'uzrpconfig/base/'+base.i)).catch(()=>null))?.val()||{};C={name:base.title,price:base.price,speed:base.speed,off:false,rot:0,y:0,sx:1,sy:1,metal:-1,rough:-1,color:'',hide:[],...s,len:+(base.len*(s.k||1)).toFixed(2)}}
   let tris=0;model.traverse(o=>{if(o.isMesh){tris+=(o.geometry.index||o.geometry.attributes.position).count/3;if(C.hide?.includes(o.name))o.visible=false}});
   refit();front.visible=!isMap;parts();side();const d=isMap?60:8;cam.position.set(d,d*.6,d);orbit.target.set(0,1,0);say(`${name}: ${Math.round(tris).toLocaleString()} uchburchak`+(tris>300000?' (telefon uchun og‘ir)':''))}catch(e){say('Model ochilmadi: '+e.message)}}
+async function cars(){const f=$('cars');f.textContent='';
+  const RAW='https://raw.githubusercontent.com/sadikovuzz08-glitch/uzparking/main/';
+  const add=(title,go)=>{const b=el('button',f,title);b.onclick=()=>{[...f.children].forEach(x=>x.className='');b.className='on';go()}};
+  [['daewoo_matiz','Matiz',135,0,4.2],['lacetti','Lacetti',185,4000],['nexia','Nexia 2',170,6000],['spark','Spark',150,8000],['malibu','Malibu XL',230,10000],['gentra','Gentra',180,2000],['onix','Onix',195,5000],['future_car_zis-110','ZIS-110',260,25000,5.6]]
+    .forEach(([id,title,speed,price,len=4.5],i)=>add(title,()=>open(RAW+id+'.glb',id+'.glb',false,{i,title,speed,price,len,url:RAW+id+'.glb',file:id+'.glb'})));
+  const s=await D.get(D.ref(db,'uzrpconfig/cars')).catch(()=>null);
+  for(const [id,c] of Object.entries(s?.val()||{}))add(c.name||id,()=>open(RAW+id+'.glb',id+'.glb',false))}
 async function list(){const f=$('files');f.textContent='';try{const a=await(await fetch('https://api.github.com/repos/sadikovuzz08-glitch/uzparking/contents/')).json();for(const x of a.filter(x=>x.name.endsWith('.glb')))el('button',f,x.name).onclick=()=>open(x.download_url,x.name)}catch{f.textContent='GitHub ro‘yxati olinmadi, birozdan keyin yangilang'}}
 function field(p,label,key,type='number',step=1){const l=el('label',p,label),i=el('input',l);i.type=type;i.step=step;i.value=C[key]||(type==='color'?'#cccccc':C[key]);i.oninput=()=>{C[key]=type==='number'?+i.value:i.value;refit()}}
-async function publish(pub){if(!model)return;const hide=[...gone].filter(Boolean);model.traverse(o=>{if(o.isMesh&&!o.visible&&o.name)hide.push(o.name)});
+async function publish(pub){if(!model)return;const hide=[...gone].filter(Boolean);model.traverse(o=>{if(o.isMesh&&!o.visible&&o.name&&!o.userData.auto)hide.push(o.name)});
   if(!C.name.trim())return say('Nom yozing');if(!isMap&&(C.price<0||C.speed<30||C.len<2||C.len>8))return say('Narx, tezlik (30+) yoki uzunlik (2–8) noto‘g‘ri');
+  if(base){const {len,limit,...b}=C;try{await D.set(D.ref(db,'uzrpconfig/base/'+base.i),{...b,k:len/base.len,hide,off:base.i?!pub:false,edit:true});say(pub||!base.i?'O‘yindagi mashina yangilandi':'Mashina o‘yinda yashirildi')}catch{say('Saqlanmadi: baza qoidalarini tekshiring')}return}
   const {spawnX,spawnZ,k,...car}=C,data=isMap?{...C,spawn:[+spawnX,+spawnZ],pub,t:C.t||Date.now()}:{...car,hide,pub,t:C.t||Date.now()};delete data.spawnX;delete data.spawnZ;
   try{if(!(await fetch(`https://raw.githubusercontent.com/sadikovuzz08-glitch/uzparking/main/${name}.glb`,{method:'HEAD'})).ok)return say(name+'.glb avval GitHub’ga yuklanishi kerak');
     await D.set(D.ref(db,`uzrpconfig/${isMap?'maps':'cars'}/${name}`),data);say(pub?'O‘yinga nashr qilindi':'Qoralama saqlandi')}catch{say('Saqlanmadi: baza qoidalarini tekshiring')}}
@@ -82,6 +104,8 @@ function side(){const s=$('side');s.textContent='';if(!model)return;
   el('h3',s,isMap?'Xarita':'Mashina');field(s,'Nomi','name','text');
   if(isMap){field(s,'Masshtab','k','number',.1);field(s,'Start X','spawnX');field(s,'Start Z','spawnZ')}
   else{el('div',s,'Old tomoni yashil strelkaga qarasin:');el('button',s,'90° burish').onclick=()=>{C.rot=((C.rot||0)+90)%360;refit()};field(s,'Burilish°','rot','number',15);field(s,'Narxi','price','number',500);field(s,'Tezlik','speed');field(s,'Limit (0=cheksiz)','limit');field(s,'Uzunlik (m)','len','number',.1);field(s,'Eni','sx','number',.05);field(s,'Bo‘yi','sy','number',.05);field(s,'Balandlik','y','number',.05);field(s,'Kuzov rangi','color','color')}
+  if(base){el('button',s,'O‘zgarishlarni saqlash','p').onclick=()=>publish(true);if(base.i)el('button',s,'O‘yindan yashirish').onclick=()=>publish(false);
+    el('button',s,'Asl holiga qaytarish').onclick=async()=>{if(!confirm('Barcha o‘zgarishlar o‘chirilsinmi?'))return;try{await D.set(D.ref(db,'uzrpconfig/base/'+base.i),{price:base.price,off:false});open(base.url,base.file,false,base)}catch{say('Saqlanmadi')}};return}
   el('button',s,'O‘yinga nashr qilish','p').onclick=()=>publish(true);el('button',s,'Qoralama / o‘yindan olish').onclick=()=>publish(false)}
 const bar=$('bar'),tool=(t,f)=>{const b=el('button',bar,t);b.onclick=()=>f(b);return b};
 const modes=[['Surish','translate'],['Aylantirish','rotate'],['O‘lcham','scale']].map(([t,m])=>tool(t,b=>{tc.setMode(m);modes.forEach(x=>x.className=x===b?'on':'')}));modes[0].className='on';

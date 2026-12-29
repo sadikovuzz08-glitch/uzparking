@@ -22,3 +22,14 @@ export function applyLook(T,o,k){
     const add=(w,y,z,d,t,x=0)=>{const q=new T.Mesh(new T.BoxGeometry(w,t,d),mat);q.userData.spoiler=1;q.position.set(x,y,z);g.add(q)};
     const y=s.y*.66,z=-s.z*.44;add(s.x*.8,y+h,z,.28,.05);for(const x of [-1,1])add(.06,y+h/2,z,.12,h,x*s.x*.28);o.add(g)}
 }
+
+// studiyada o'zgartirilgan standart mashina (uzrpconfig/base/{i})
+export function applyEdit(T,o,b){
+  if(!b?.edit)return;
+  const t=new T.Group(),k=b.k||1;t.add(...o.children);o.add(t);
+  t.scale.set(k*(b.sx||1),k*(b.sy||1),k);t.position.y=b.y||0;t.rotation.y=(b.rot||0)*Math.PI/180;
+  t.traverse(m=>{if(!m.isMesh)return;if(b.hide?.includes(m.name))m.visible=false;
+    const paint=b.color&&/paint|body|kuzov/i.test(m.material.name);
+    if(!(b.metal>=0||b.rough>=0||paint))return;
+    m.material=m.material.clone();if(b.metal>=0)m.material.metalness=b.metal;if(b.rough>=0)m.material.roughness=b.rough;if(paint)m.material.color.set(b.color)});
+}

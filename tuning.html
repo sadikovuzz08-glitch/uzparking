@@ -11,7 +11,7 @@ h3{margin:14px 0 6px;font-size:14px}div.r{display:flex;gap:6px;flex-wrap:wrap}.s
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {applyLook,SRC} from './look.js';
+import {applyLook,applyEdit,SRC} from './look.js';
 const C=JSON.parse(sessionStorage.getItem('uz-tune')||'null');if(!C)location.replace('index.html');
 const P=JSON.parse(localStorage.getItem('uzrp-p')||'{}'),i=C.i;
 for(const k of ['col','neon','eng','turbo','grip','tune'])P[k]=Object.assign({},P[k]);
@@ -74,7 +74,7 @@ if(C)L.loadAsync(C.url).then(g=>{const m=g.scene;
   if(C.matiz){m.updateMatrixWorld(true);const all=[];let low=1e9;m.traverse(x=>{if(x.isMesh){const b=new T.Box3().setFromObject(x);all.push([x,b]);if(/tire/i.test(x.name))low=Math.min(low,b.min.y)}});for(const [x,b] of all)if(b.min.y<low-.15)x.visible=false}
   const w=new T.Group();w.add(m);if(C.matiz)m.rotation.y+=Math.PI;w.updateMatrixWorld(true);
   const b=new T.Box3();w.traverse(x=>{if(x.isMesh&&x.visible)b.expandByObject(x)});const z=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3()),k=C.len/Math.max(.1,z.z);
-  w.scale.setScalar(k);w.position.set(-c.x*k,-b.min.y*k,-c.z*k);car=new T.Group();car.add(w);scene.add(car);show()}).catch(()=>status.textContent='Mashina modeli ochilmadi');
+  w.scale.setScalar(k);w.position.set(-c.x*k,-b.min.y*k,-c.z*k);car=new T.Group();car.add(w);applyEdit(T,car,C.edit);scene.add(car);show()}).catch(()=>status.textContent='Mashina modeli ochilmadi');
 show();
 R.setAnimationLoop(()=>{const w=innerWidth,h=innerHeight;if(cam.aspect!==w/h||R.domElement.clientWidth!==w){R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}orbit.update();R.render(scene,cam)});
 </script></body></html>

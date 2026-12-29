@@ -897,7 +897,7 @@ body.chatOpen #chatWrap{display:flex}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import { openAuth } from './auth.js';
-import { applyLook } from './look.js';
+import { applyLook, applyEdit } from './look.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -1731,6 +1731,7 @@ const load = i => cache[i] ??= loader.loadAsync((i === 0 || i >= 7 ? MBASE : BAS
     if (i === 7) g.scene = fitCar(g.scene, 5.6);
     if (i === 4) fixDoor(g.scene);
     preparePedals(g.scene);
+    if (i < 8) applyEdit(T, g.scene, CONF.base?.[i]);
     return g.scene;
   }).catch(e => { delete cache[i]; throw e; });
 
@@ -3216,8 +3217,18 @@ function syncMaps() {
     Object.assign(MAPS[i], { n: c.name, k: c.k || 1, spawn: c.spawn || [0, 0], pub: !!c.pub });
   }
 }
+const baseSig = [], BASE_NAME = CARS.map(c => c[1]), BASE_SPEED = SPEED_BASE.slice(0, 8);
 function applyConf() {
-  for (const [i, b] of Object.entries(CONF.base || {})) if (b.price >= 0 && i !== '0') PRICE[i] = b.price;
+  for (let i = 0; i < 8; i++) {
+    const b = CONF.base?.[i];
+    if (b?.price >= 0 && i !== 0) PRICE[i] = b.price;
+    const sig = b?.edit ? JSON.stringify(b) : '';
+    if (sig === (baseSig[i] || '')) continue;
+    baseSig[i] = sig; delete cache[i];
+    CARS[i][1] = b?.name || BASE_NAME[i]; SPEED_BASE[i] = b?.speed || BASE_SPEED[i];
+    refreshShowroomModel(i);
+    if (i === S.car) pick(i);
+  }
   Object.entries(CONF.cars || {}).sort((a, b) => a[1].t - b[1].t).forEach(([id, c]) => addCustomCar(id, c));
   tuneSpeed();
   const nb = $('newsBanner');
@@ -3350,7 +3361,7 @@ function renderInspector() {
     tunBtn.onclick = () => {
       SFX.click(); persist();
       const n = i === 0 ? 'daewoo_matiz' : CARS[i][0];
-      sessionStorage.setItem('uz-tune', JSON.stringify({ i, title: CARS[i][1] || n, uid: uid || '',
+      sessionStorage.setItem('uz-tune', JSON.stringify({ i, edit: CONF.base?.[i] || null, title: CARS[i][1] || n, uid: uid || '',
         url: (i === 0 || i >= 7 ? MBASE : BASE) + n + '.glb', matiz: i === 0, len: i === 0 ? 4.2 : i === 7 ? 5.6 : 4.5 }));
       location.href = 'tuning.html';
     };
