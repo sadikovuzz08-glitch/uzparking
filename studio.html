@@ -18,7 +18,10 @@ button:hover{border-color:var(--y)}:focus-visible{outline:2px solid var(--y)}but
 label{background:#10161f;border-radius:8px;padding:4px 4px 4px 10px}label input{width:120px}
 #gate{background:radial-gradient(circle at 50% 30%,#26334a,#10141b 70%)}
 @media(max-width:800px){body{grid-template:auto 45vh 1fr/1fr 1fr}header{max-height:90px;overflow:auto}}
-</style></head><body>
+</style><style>:root{--line:#24344f}html,body{background:#0a1020}body{gap:8px;padding:8px;box-sizing:border-box}
+header,aside{background:#121b2e!important;border:1px solid var(--line)!important;border-radius:14px}main{border-radius:14px;overflow:hidden}
+button,input,select{border-radius:10px;transition:background .15s}button:hover{background:#2a3a5c}button.on:hover,.p:hover{background:#ffe066}
+aside h3{color:#8fb4ff;border-bottom:1px solid var(--line);padding-bottom:6px}#gate{border-radius:0}</style></head><body>
 <div id="gate"><h2>UzParking Studio</h2><button class="p" id="login">Google bilan kirish (faqat owner)</button><div id="why"></div></div>
 <header id="bar"></header><aside><h3>O‘yindagi mashinalar</h3><div id="cars"></div><h3>Repodagi modellar</h3><div id="files"></div><h3>Qismlar</h3><div id="parts"></div></aside><main></main><aside id="side"></aside>
 <script type="module">
@@ -92,6 +95,9 @@ async function publish(pub){if(!model)return;const hide=[...gone].filter(Boolean
   if(!C.name.trim())return say('Nom yozing');if(!isMap&&(C.price<0||C.speed<30||!(C.len>0)))return say('Narx, tezlik (30+) yoki uzunlik noto‘g‘ri');
   if(base){const {len,limit,...b}=C;try{await D.set(D.ref(db,'uzrpconfig/base/'+base.i),{...b,k:len/base.len,hide,off:base.i?!pub:false,edit:true});say(pub||!base.i?'O‘yindagi mashina yangilandi':'Mashina o‘yinda yashirildi')}catch{say('Saqlanmadi: baza qoidalarini tekshiring')}return}
   const {spawnX,spawnZ,k,...car}=C,data=isMap?{...C,spawn:[+spawnX,+spawnZ],pub,t:C.t||Date.now()}:{...car,hide,pub,t:C.t||Date.now()};delete data.spawnX;delete data.spawnZ;
+  if(isMap){const key=C.target||(/skidstorm/.test(name)?'race':'sf'),up={file:name,k:C.k||1,hide,pub};if(+spawnX||+spawnZ)up.spawn=[+spawnX,+spawnZ];
+    try{if(!(await fetch(`https://raw.githubusercontent.com/sadikovuzz08-glitch/uzparking/main/${name}.glb`,{method:'HEAD'})).ok)return say(name+'.glb avval GitHub’ga yuklanishi kerak');
+      await D.update(D.ref(db,'uzrpconfig/maps/'+key),up);say(pub?'Mavjud xarita yangilandi':'Asl xarita qaytarildi')}catch{say('Saqlanmadi: baza qoidalarini tekshiring')}return}
   try{if(!(await fetch(`https://raw.githubusercontent.com/sadikovuzz08-glitch/uzparking/main/${name}.glb`,{method:'HEAD'})).ok)return say(name+'.glb avval GitHub’ga yuklanishi kerak');
     await D.set(D.ref(db,`uzrpconfig/${isMap?'maps':'cars'}/${name}`),data);say(pub?'O‘yinga nashr qilindi':'Qoralama saqlandi')}catch{say('Saqlanmadi: baza qoidalarini tekshiring')}}
 function side(){const s=$('side');s.textContent='';if(!model)return;
@@ -102,7 +108,7 @@ function side(){const s=$('side');s.textContent='';if(!model)return;
     for(const [t,key,type] of [['Rang','color','color'],['Metall','metalness','range'],['G‘adirlik','roughness','range']]){if(m[key]===undefined)continue;const l=el('label',s,t),i=el('input',l);i.type=type;if(type==='range'){i.min=0;i.max=1;i.step=.05;i.value=m[key]}else i.value='#'+m.color.getHexString();
       i.onchange=()=>{const o=sel,old=o.material,n=own();type==='color'?n.color.set(i.value):n[key]=+i.value;act(()=>o.material=n,()=>o.material=old)}}}
   el('h3',s,isMap?'Xarita':'Mashina');field(s,'Nomi','name','text');
-  if(isMap){field(s,'Masshtab','k','number',.1);field(s,'Start X','spawnX');field(s,'Start Z','spawnZ')}
+  if(isMap){const l=el('label',s,'Yangilanadigan xarita'),o=el('select',l);for(const [v,t] of [['sf','San Francisco'],['race','Sahro poyga']])el('option',o,t).value=v;o.value=C.target||(/skidstorm/.test(name)?'race':'sf');C.target=o.value;o.onchange=()=>C.target=o.value;field(s,'Masshtab','k','number',.1);field(s,'Start X','spawnX');field(s,'Start Z','spawnZ')}
   else{el('div',s,'Old tomoni yashil strelkaga qarasin:');el('button',s,'90° burish').onclick=()=>{C.rot=((C.rot||0)+90)%360;refit()};field(s,'Burilish°','rot','number',15);field(s,'Narxi','price','number',500);field(s,'Tezlik','speed');field(s,'Limit (0=cheksiz)','limit');field(s,'Uzunlik (m)','len','number',.1);field(s,'Eni','sx','number',.05);field(s,'Bo‘yi','sy','number',.05);field(s,'Balandlik','y','number',.05);field(s,'Kuzov rangi','color','color')}
   if(base){el('button',s,'O‘zgarishlarni saqlash','p').onclick=()=>publish(true);if(base.i)el('button',s,'O‘yindan yashirish').onclick=()=>publish(false);
     el('button',s,'Asl holiga qaytarish').onclick=async()=>{if(!confirm('Barcha o‘zgarishlar o‘chirilsinmi?'))return;try{await D.set(D.ref(db,'uzrpconfig/base/'+base.i),{price:base.price,off:false});open(base.url,base.file,false,base)}catch{say('Saqlanmadi')}};return}
@@ -115,15 +121,22 @@ tool('↶ Bekor (Ctrl+Z)',undoIt);tool('↷ Qaytarish (Ctrl+Y)',redoIt);tool('Ha
 tool('+ Kub',()=>shape(new T.BoxGeometry(1,1,1)));tool('+ Silindr',()=>shape(new T.CylinderGeometry(.5,.5,1,32)));tool('+ Shar',()=>shape(new T.SphereGeometry(.6,32,16)));
 tool('Qadamli surish',b=>{const on=b.className!=='on';b.className=on?'on':'';tc.translationSnap=on?.25:null;tc.rotationSnap=on?Math.PI/12:null;tc.setScaleSnap(on?.1:null)});
 tool('⛶ To‘liq ekran',full);
-tool('? Yorliqlar',()=>alert('W/E/R: surish, aylantirish, o‘lcham\nDelete: o‘chirish\nCtrl+Z / Ctrl+Y: bekor / qaytarish\nCtrl+C / Ctrl+V / Ctrl+D: nusxa\nH yashirish, Shift+H hammasi, I faqat tanlangan\nF fokus, Shift+F to‘liq ekran\nStrelkalar, PageUp/Down: siljitish (Shift: tez)\nM ko‘zgu, X to‘r, Esc tanlovni bekor qilish\n1/2/3 ko‘rinish, Ctrl+S qoralama'));
+tool('? Yorliqlar',()=>alert('WASD: yurish, Q/E: past/tepa, Shift: tez\n1/2/3: surish, aylantirish, o‘lcham\nDelete: o‘chirish\nCtrl+Z / Ctrl+Y: bekor / qaytarish\nCtrl+C / Ctrl+V / Ctrl+D: nusxa\nH yashirish, Shift+H hammasi, I faqat tanlangan\nF fokus, Shift+F to‘liq ekran\nStrelkalar, PageUp/Down: siljitish (Shift: tez)\nM ko‘zgu, X to‘r, Esc tanlovni bekor qilish\n1/2/3 ko‘rinish, Ctrl+S qoralama'));
 addEventListener('keydown',e=>{
   if(!$('gate').hidden||e.target.matches('input:not([type=range]):not([type=color]),select,textarea'))return;
   const c=e.ctrlKey||e.metaKey,k=e.code,s=e.shiftKey,n=s?.5:.05;
   const mv={ArrowLeft:['x',-n],ArrowRight:['x',n],ArrowUp:['z',-n],ArrowDown:['z',n],PageUp:['y',n],PageDown:['y',-n]}[k];
   const f=c?{KeyZ:s?redoIt:undoIt,KeyY:redoIt,KeyC:()=>clip=sel,KeyV:()=>dup(clip),KeyD:()=>dup(),KeyS:()=>publish(false)}[k]
     :mv?()=>change(o=>o.position[mv[0]]+=mv[1]/o.parent.getWorldScale(new T.Vector3())[mv[0]])
-    :{Delete:del,Backspace:del,KeyH:s?showAll:hideSel,KeyI:solo,KeyF:s?full:focus,KeyW:()=>modes[0].click(),KeyE:()=>modes[1].click(),KeyR:()=>modes[2].click(),KeyM:()=>change(o=>o.scale.x*=-1),KeyX:()=>grid.visible=!grid.visible,Escape:()=>pick(null),Digit1:()=>view(0,1,9),Digit2:()=>view(9,1,0),Digit3:()=>view(0,12,.01)}[k];
+    :{Delete:del,Backspace:del,KeyH:s?showAll:hideSel,KeyI:solo,KeyF:s?full:focus,Digit1:()=>modes[0].click(),Digit2:()=>modes[1].click(),Digit3:()=>modes[2].click(),KeyM:()=>change(o=>o.scale.x*=-1),KeyX:()=>grid.visible=!grid.visible,Escape:()=>pick(null),Digit1:()=>view(0,1,9),Digit2:()=>view(9,1,0),Digit3:()=>view(0,12,.01)}[k];
   if(f){e.preventDefault();f()}});
+const held=new Set(),typing=e=>e.target.matches('input:not([type=range]):not([type=color]),select,textarea');
+addEventListener('keydown',e=>{if($('gate').hidden&&!typing(e)&&!e.ctrlKey&&!e.metaKey&&/^(Key[WASDQE]|Shift)/.test(e.code))held.add(e.code)});
+addEventListener('keyup',e=>held.delete(e.code));addEventListener('blur',()=>held.clear());
+let prev=performance.now();(function fly(now){requestAnimationFrame(fly);const dt=Math.min(.05,(now-prev)/1000)||0;prev=now;
+  const on=c=>held.has(c)?1:0,f=cam.getWorldDirection(new T.Vector3()).setY(0).normalize(),r=new T.Vector3(-f.z,0,f.x);
+  const v=f.multiplyScalar(on('KeyW')-on('KeyS')).addScaledVector(r,on('KeyD')-on('KeyA'));v.y=on('KeyE')-on('KeyQ');
+  if(v.lengthSq()){v.normalize().multiplyScalar(dt*(isMap?60:6)*(held.has('ShiftLeft')||held.has('ShiftRight')?3:1));cam.position.add(v);orbit.target.add(v)}})(prev);
 tool('Sim karkas',()=>model?.traverse(o=>o.isMesh&&[].concat(o.material).forEach(m=>m.wireframe=!m.wireframe)));
 tool('To‘r',()=>grid.visible=!grid.visible);
 const view=(x,y,z)=>{const k=isMap?10:1;cam.position.set(x*k,y*k,z*k);orbit.target.set(0,0,0)};

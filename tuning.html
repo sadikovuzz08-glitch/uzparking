@@ -19,7 +19,7 @@ h3{margin:14px 0 6px;font-size:14px}div.r{display:flex;gap:6px;flex-wrap:wrap}.s
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {applyLook,applyEdit,SRC} from './look.js';
+import {applyLook,applyEdit,SRC,spoilersReady} from './look.js';
 const C=JSON.parse(sessionStorage.getItem('uz-tune')||'null');if(!C)location.replace('index.html');
 const P=JSON.parse(localStorage.getItem('uzrp-p')||'{}'),i=C.i;
 for(const k of ['col','neon','eng','turbo','grip','tune'])P[k]=Object.assign({},P[k]);
@@ -51,7 +51,7 @@ function draw(){
   choice('Bo‘yoq turi',[['Asl',''],['Yaltiroq','gloss'],['Metall','metal'],['Matoviy','matte']],K.finish,v=>K.finish=v);
   colors('Disk rangi',K.rim,v=>K.rim=v);
   choice('Oyna toza / qora',[['Toza',0],['30%',.3],['60%',.6],['90%',.9]],K.tint,v=>K.tint=v);
-  choice('Spoyler',[['Yo‘q',0],['Past',1],['Sport',2],['GT',3]],K.spoiler,v=>K.spoiler=v);
+  choice('Spoyler',[['Yo‘q',0],...Array.from({length:19},(_,n)=>[String(n+1),n+1])],K.spoiler,v=>K.spoiler=v);
   choice('Balandlik',[['Zavod',0],['Past',-.05],['Juda past',-.09],['Baland',.1]],K.h,v=>K.h=v);
   colors('Tag neon',P.neon[i],v=>P.neon[i]=v);
   el('h3',side,'Davlat raqami');const p=el('input',side);p.maxLength=11;p.value=P.plate||'01 A 777 AA';p.onchange=()=>set(()=>P.plate=p.value.toUpperCase());
@@ -84,5 +84,6 @@ if(C)L.loadAsync(C.url).then(g=>{const m=g.scene;
   const b=new T.Box3();w.traverse(x=>{if(x.isMesh&&x.visible)b.expandByObject(x)});const z=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3()),k=C.len/Math.max(.1,z.z);
   w.scale.setScalar(k);w.position.set(-c.x*k,-b.min.y*k,-c.z*k);car=new T.Group();car.add(w);applyEdit(T,car,C.edit);scene.add(car);show()}).catch(()=>status.textContent='Mashina modeli ochilmadi');
 show();
+spoilersReady.then(show);
 R.setAnimationLoop(()=>{const w=innerWidth,h=innerHeight;if(cam.aspect!==w/h||R.domElement.clientWidth!==w){R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}orbit.update();R.render(scene,cam)});
 </script></body></html>

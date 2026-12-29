@@ -1,3 +1,6 @@
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const PACK=[];
+export const spoilersReady=new GLTFLoader().loadAsync('spoilers.glb').then(g=>{g.scene.updateMatrixWorld(true);g.scene.traverse(m=>{if(!m.isMesh)return;const q=m.geometry.clone().applyMatrix4(m.matrixWorld);q.computeBoundingBox();const b=q.boundingBox;q.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);PACK.push({q,m:m.material,w:b.max.x-b.min.x})})}).catch(()=>{});
 // Tuning ko'rinishi: o'yin va tuning garaji bir xil funksiyadan foydalanadi
 export const SRC=new WeakMap();
 export function applyLook(T,o,k){
@@ -17,12 +20,12 @@ export function applyLook(T,o,k){
   });
   o.position.y=k?.h||0;
   o.getObjectByName('uzSpoiler')?.removeFromParent();
-  if(k?.spoiler){const b=new T.Box3().setFromObject(o),s=b.getSize(new T.Vector3()),g=new T.Group();g.name='uzSpoiler';
-    const mat=new T.MeshStandardMaterial({color:0x111418,metalness:.6,roughness:.35}),h=[0,.1,.25,.42][k.spoiler];
-    const add=(w,y,z,d,t,x=0)=>{const q=new T.Mesh(new T.BoxGeometry(w,t,d),mat);q.userData.spoiler=1;q.position.set(x,y,z);g.add(q)};
-    const p=o.clone();p.position.set(0,0,0);p.rotation.set(0,0,0);p.updateMatrixWorld(true);
+  const sp=k?.spoiler&&PACK[k.spoiler-1];
+  if(sp){const b=new T.Box3().setFromObject(o),s=b.getSize(new T.Vector3()),g=new T.Group();g.name='uzSpoiler';
+const p=o.clone();p.position.set(0,0,0);p.rotation.set(0,0,0);p.updateMatrixWorld(true);
     const pb=new T.Box3().setFromObject(p),z=pb.min.z+s.z*.08,r=new T.Raycaster(new T.Vector3(0,pb.max.y+1,z),new T.Vector3(0,-1,0));
-    const top=r.intersectObject(p,true)[0],y=top?top.point.y:s.y*.66;add(s.x*.8,y+h,z,.28,.05);for(const x of [-1,1])add(.06,y+h/2,z,.12,h,x*s.x*.28);o.add(g)}
+    const top=r.intersectObject(p,true)[0],y=top?top.point.y:s.y*.66;
+    const q=new T.Mesh(sp.q,sp.m);q.userData.spoiler=1;q.scale.setScalar(s.x*.82/sp.w);q.position.set(0,y-.02,z);g.add(q);o.add(g)}
 }
 
 // studiyada o'zgartirilgan standart mashina (uzrpconfig/base/{i})

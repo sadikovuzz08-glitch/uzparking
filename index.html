@@ -17,6 +17,7 @@ TARIX:
 - 2026-12-27: Play Store darajasida to‘liq qayta yozilgan UI/UX va shriftlar (Outfit + Plus Jakarta Sans); har 5 daqiqada almashuvchi jonli eventlar (Sovg‘a ovi, Drift 2x, Tezlik radari, Tanga & Nitro, Chekpoint); Yangi Yil 2027 bayram tadbiri (3D qor, bezatilgan archa, sovg‘alar, mushakbozlik, bayram pass); WebAudio motor/drift/nitro/signal tovushlari; drift kombo, XP/daraja, kunlik bonus, Omad charxi; mobil pedallar/minimap/tabs/showroom/klaviatura xatolari to‘liq tuzatildi.
 - 2026-12-29: telefonda uzatma richagi va pedallar tuzatildi; har tugmani alohida surish va kattalashtirish; Matiz ruli salonga qaytdi; neon va spoyler joyi; sahifa siljimaydi.
 - 2026-12-29: YPX inspektori yurish va turish animatsiyasi; patrul devor va chetlardan uzoq yuradi; SF tezlik chegarasi 120; bitta buzilishga bitta jarima; studiyada uzunlik cheklovi yo‘q.
+- 2026-12-29: spoyler to‘plami (spoilers.glb), svetofor (svetofor.glb) va piyodalar yo‘li; SF atrofida suv; studiyada WASD va mavjud xaritani yangilash.
 CHEKLOV: admin paroli kodda ko‘rinadi, haqiqiy himoya Firebase Rules (admin UID). Pul brauzerda hisoblanadi.
 Limitli mashinalarda P.own indeks bo‘yicha; uzrpconfig/cars yozuvini bazadan qo‘lda o‘chirmang.
 -->
@@ -919,7 +920,7 @@ addEventListener('pointerup',e=>{const d=document.documentElement;if(e.pointerTy
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import { openAuth } from './auth.js';
-import { applyLook, applyEdit } from './look.js';
+import { applyLook, applyEdit , spoilersReady } from './look.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -1766,6 +1767,7 @@ const load = i => cache[i] ??= loader.loadAsync((i === 0 || i >= 7 ? MBASE : BAS
 function look(o, i) {
   o.traverse(m => { if (m.isMesh) m.userData.col = P.col[i]; });
   applyLook(T, o, P.tune?.[i]);
+  spoilersReady.then(() => applyLook(T, o, P.tune?.[i]));
 }
 function paint(o, hex) {
   if (!o || !hex) return;
@@ -3065,6 +3067,13 @@ async function setMap(i) {
           if (e.total) $('loadTxt').textContent = `${M.n}: ${(e.loaded / 1e6).toFixed(1)} / ${(e.total / 1e6).toFixed(1)} MB`;
         })).scene;
         root.scale.setScalar(M.k);
+        const junk = [];
+        root.traverse(o => { if (o.isMesh && (/^(Terrain|Island|Water)_/.test(o.material?.name || '') || M.hide?.includes(o.name))) junk.push(o); });
+        junk.forEach(o => o.removeFromParent());
+        if (i === 3) {
+          const sea = new T.Mesh(new T.PlaneGeometry(12000, 12000).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: 0x1b6f9c, roughness: .25, metalness: .35 }));
+          sea.name = 'water'; sea.position.y = 40.5 / M.k; sea.scale.setScalar(1 / M.k); root.add(sea);
+        }
         w = mapCache[i] = { root, grid: build(root), range: M.range };
       }
     }
@@ -3254,7 +3263,12 @@ function addCustomCar(id, c) {
 }
 function syncMaps() {
   for (const [id, c] of Object.entries(CONF.maps || {})) {
-    if (id === 'sf' || id === 'race') continue;
+    if (id === 'sf' || id === 'race') {
+      const j = id === 'sf' ? 3 : 2, M = MAPS[j]; M.base ??= { f: M.f, k: M.k, spawn: M.spawn };
+      const on = c.file && c.pub, sig = on ? JSON.stringify([c.file, c.k, c.spawn, c.hide]) : '';
+      if (sig !== (M.sig || '')) { M.sig = sig; delete mapCache[j]; Object.assign(M, M.base, { hide: null }, on ? { f: c.file + '.glb', k: c.k || 1, spawn: c.spawn || M.base.spawn, hide: c.hide } : {}); }
+      continue;
+    }
     let i = MAPS.findIndex(m => m.id === id);
     if (i < 0) {
       i = MAPS.length;
@@ -5305,8 +5319,17 @@ function buildLights() {
   for (const j of junctions) for (const [a, b] of [[1, 1], [-1, -1], [1, -1], [-1, 1]]) {
     const x = j.x + a * (j.r + .8), z = j.z + b * (j.r + .8), y = groundAt(x, z, 60) ?? groundAt(j.x, j.z, 60) ?? 0, axis = a === b ? 0 : 1;
     const add = (g, m, dx, dy, dz) => { const o = new T.Mesh(g, m); o.position.set(x + dx, y + dy, z + dz); layer.add(o); };
-    add(post, dark, 0, 1.7, 0); add(box, dark, 0, 3.8, 0);
-    lamps3[axis].forEach((m, k) => add(bulb, m, axis ? -a * .14 : 0, 4.1 - k * .3, axis ? 0 : -b * .14));
+    if (tlight) { const t = tlight.clone(); t.position.set(x, y, z); t.rotation.y = axis ? Math.PI / 2 : 0; layer.add(t); }
+    else { add(post, dark, 0, 1.7, 0); add(box, dark, 0, 3.4, 0); }
+    lamps3[axis].forEach((m, k) => add(bulb, m, axis ? -a * .66 : 0, 3.62 - k * .33, axis ? 0 : -b * .66));
+  }
+  const white = new T.MeshBasicMaterial({ color: 0xe9edf0 }), stripe = new T.PlaneGeometry(.55, 2.6).rotateX(-Math.PI / 2);
+  for (const j of junctions) for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    for (let o = -j.r + .8; o <= j.r - .8; o += 1.2) {
+      const x = j.x + dx * (j.r + 2.2) + (dz ? o : 0), z = j.z + dz * (j.r + 2.2) + (dx ? o : 0);
+      if (!roadAt(x, z)) continue;
+      const m = new T.Mesh(stripe, white); m.position.set(x, (groundAt(x, z, 60) ?? groundAt(j.x, j.z, 60) ?? 0) + .04, z); m.rotation.y = dx ? Math.PI / 2 : 0; layer.add(m);
+    }
   }
 }
 function lightTick() {
@@ -5317,7 +5340,18 @@ function lightTick() {
     j.inside = inside;
   }
 }
+let tlight = null;
 async function loadModels() {
+  try {
+    const g = (await loader.loadAsync('svetofor.glb')).scene; g.updateMatrixWorld(true);
+    const post = new T.Group();
+    g.traverse(m => {
+      const n = +(m.name.match(/^Object_(\d+)$/)?.[1] || 0); if (!m.isMesh || ![4, 6, 10, 12, 26].includes(n)) return;
+      const q = m.geometry.clone().applyMatrix4(m.matrixWorld); if (n === 6) q.translate(-37.5, 0, 0);
+      post.add(new T.Mesh(q.scale(.2, .2, .2), m.material));
+    });
+    tlight = post;
+  } catch (e) { console.error(e); }
   const { clone } = await import('three/addons/utils/SkeletonUtils.js');
   const [pc, pm] = await Promise.all(['police_car.glb', 'police.glb'].map(f => loader.loadAsync(MBASE_URL + f)));
   cars = [0, 1, 2].map(i => {
