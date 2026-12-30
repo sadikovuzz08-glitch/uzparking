@@ -757,6 +757,11 @@ addEventListener('pointerup',e=>{const d=document.documentElement;if(e.pointerTy
 .av.on{box-shadow:0 0 0 3px #22e08a}
 .pa{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.pa input{width:90px}
 </style>
+<style>
+#pedalsUI{gap:18px!important}#pedalsUI .pedal{position:relative;overflow:visible}
+#pedalsUI .pedal::before{content:'';position:absolute;left:-10px;top:0;bottom:0;width:7px;border-radius:5px;border:1px solid #ffffff55;background:linear-gradient(to top,var(--c) var(--p,0%),#0009 var(--p,0%))}
+#pedalsUI .pedal::after{content:attr(data-p);position:absolute;left:50%;top:-20px;transform:translateX(-50%);font:800 12px system-ui;color:#fff;background:#0b1220cc;padding:2px 6px;border-radius:7px}
+</style>
 </head>
 <body class="hub">
 
@@ -1033,6 +1038,7 @@ const ACT_KEYS = [
   ['left', 'Rul chapga', 'KeyA', 'ArrowLeft'],
   ['right', 'Rul o‘ngga', 'KeyD', 'ArrowRight'],
   ['brake', 'Qo‘l tormozi', 'Space', ''],
+  ['clutch', 'Nufta', 'ShiftLeft', 'ShiftRight'],
   ['nos', 'Nitro (N2O)', 'KeyN', ''],
   ['gup', 'Uzatma yuqori', 'KeyE', ''],
   ['gdn', 'Uzatma past', 'KeyQ', ''],
@@ -1381,24 +1387,25 @@ function updateSnow(dt, cx, cy, cz, tNow) {
 
 // Yengil 3D Partikl Puli (Drift tutuni, Nitro alangasi, Mushakbozlik)
 const FX = (() => {
-  const MAX = 160;
-  const pool = [];
-  const geo = new T.SphereGeometry(0.28, 7, 6);
+  const MAX = 320, pool = [];
+  const soft = blobs => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+    for (let i = 0; i < blobs; i++) { const x = blobs > 1 ? 36 + Math.random() * 56 : 64, y = blobs > 1 ? 36 + Math.random() * 56 : 64, r = blobs > 1 ? 18 + Math.random() * 18 : 62;
+      const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(255,255,255,${blobs > 1 ? .2 : 1})`); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); }
+    return new T.CanvasTexture(c); };
+  const puffs = [soft(26), soft(26), soft(26)], glow = soft(1);
   for (let i = 0; i < MAX; i++) {
-    const m = new T.Mesh(geo, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
-    m.visible = false;
-    scene.add(m);
-    pool.push({ m, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 1, s0: 1, s1: 2, g: 0 });
+    const m = new T.Sprite(new T.SpriteMaterial({ map: puffs[i % 3], transparent: true, opacity: 0, depthWrite: false }));
+    m.visible = false; scene.add(m);
+    pool.push({ m, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 1, s0: 1, s1: 2, g: 0, smoke: false, spin: 0 });
   }
   let ptr = 0;
   function spawn(x, y, z, vx, vy, vz, color, life = 0.7, s0 = 0.6, s1 = 2.0, grav = 0) {
-    const p = pool[ptr]; ptr = (ptr + 1) % MAX;
-    p.m.position.set(x, y, z);
-    p.m.material.color.setHex(color);
-    p.m.material.opacity = 0.85;
-    p.m.scale.setScalar(s0);
-    p.m.visible = true;
-    p.vx = vx; p.vy = vy; p.vz = vz;
+    const p = pool[ptr], mat = p.m.material; ptr = (ptr + 1) % MAX;
+    p.smoke = s1 > s0;
+    mat.map = p.smoke ? puffs[ptr % 3] : glow; mat.blending = p.smoke ? T.NormalBlending : T.AdditiveBlending;
+    mat.color.setHex(color); mat.opacity = 0; mat.rotation = Math.random() * 6.28;
+    p.m.position.set(x, y, z); p.m.scale.setScalar(s0); p.m.visible = true;
+    p.vx = vx; p.vy = vy; p.vz = vz; p.spin = (Math.random() - 0.5) * 1.6;
     p.life = life; p.maxLife = life; p.s0 = s0; p.s1 = s1; p.g = grav;
   }
   function fireworks(x, y, z) {
@@ -1421,11 +1428,10 @@ const FX = (() => {
       if (p.life <= 0) { p.m.visible = false; continue; }
       const k = 1 - p.life / p.maxLife;
       p.vy += p.g * dt;
-      p.m.position.x += p.vx * dt;
-      p.m.position.y += p.vy * dt;
-      p.m.position.z += p.vz * dt;
-      p.m.scale.setScalar(p.s0 + (p.s1 - p.s0) * k);
-      p.m.material.opacity = (1 - k) * 0.78;
+      if (p.smoke) { const d = Math.exp(-dt * 1.6); p.vx *= d; p.vz *= d; p.vy = p.vy * d + 0.5 * dt; p.m.material.rotation += p.spin * dt; }
+      p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt;
+      p.m.scale.setScalar(p.s0 + (p.s1 - p.s0) * (p.smoke ? Math.sqrt(k) : k));
+      p.m.material.opacity = p.smoke ? Math.min(1, k * 8) * (1 - k) ** 1.5 * 0.55 : 1 - k;
     }
   }
   return { spawn, fireworks, tick };
@@ -2065,7 +2071,7 @@ function resetCar() {
   const sp = world?.spawn;
   S.x = sp ? sp[0] : 0; S.y = sp ? sp[1] : 0; S.z = sp ? sp[2] : 0; S.a = sp ? sp[3] : 0;
   safePos = { x: S.x, y: S.y, z: S.z };
-  car.rotation.x = 0; speed = steer = vx = vz = 0;
+  car.rotation.x = 0; speed = steer = vx = vz = vy = 0; air = false;
 }
 
 function clearInputs() {
@@ -2322,15 +2328,36 @@ function collideWorld(ox, oz, dt) {
   }
 
   safePos.x = S.x; safePos.y = h; safePos.z = S.z;
-  S.y += (h - S.y) * (h > S.y ? 1 : Math.min(1, dt * 12));
+  ride(h, dt, Math.hypot(S.x - ox, S.z - oz));
   const ax = Math.sin(S.a) * 1.3 * k, az = Math.cos(S.a) * 1.3 * k;
   const ha = groundAt(S.x + ax, S.z + az, S.y + 1.8), hb = groundAt(S.x - ax, S.z - az, S.y + 1.8);
-  if (ha !== null && hb !== null) {
+  if (!air && ha !== null && hb !== null) {
     car.rotation.x += (-Math.atan2(ha - hb, 2.6 * k) - car.rotation.x) * Math.min(1, dt * 8);
   }
 }
 
-let smokeT = 0;
+let smokeT = 0, vy = 0, air = false;
+// rampa ustidagi balandlik: l = uzunlik bo'ylab (baland uchi +), w = eni bo'ylab
+function rampAt(x, z) {
+  let h = 0;
+  const test = (cx, cz, yaw, k, mid, slope, hw, hl) => {
+    const dx = x - cx, dz = z - cz, c = Math.cos(yaw), sn = Math.sin(yaw);
+    const w = (dx * c - dz * sn) / k, l = (dx * sn + dz * c) / k;
+    if (Math.abs(w) <= hw && Math.abs(l) <= hl) h = Math.max(h, (mid + l * slope) * k);
+  };
+  if (curMapKey === 'arena' || !world) for (const rx of [-35, 35]) test(rx, -45, 0, 1, 1.16, 0.2236, 4, 5.37);
+  for (const o of objsOf(curMapKey)) if (o.t === 'ramp') test(o.x, o.z, (o.r || 0) * Math.PI / 180, o.s || 1, 0.6, 0.255, 1.5, 1.94);
+  return h;
+}
+// yerga yopishib yurish yoki uchish
+function ride(h, dt, run) {
+  const free = vy - 18 * dt, next = S.y + free * dt;
+  if (h < next - 0.05) { air = true; vy = free; S.y = next; return; }
+  if (air && vy < -9) { const hit = (-vy - 9) * 2.2; dmg = Math.min(100, dmg + hit); SFX.crash(hit); speed *= 0.85; }
+  const rise = h - S.y;
+  vy = !air && run > 0.01 && Math.abs(rise) / run < 0.6 ? clamp(rise / Math.max(dt, .001), -12, 12) : 0;
+  S.y = h; air = false;
+}
 function step(dt) {
   if (!ready) return;
   const turboLvl = P.turbo?.[S.car] || 0;
@@ -2360,11 +2387,13 @@ function step(dt) {
   steer += (targetSteer - steer) * Math.min(1, dt * (targetSteer ? sensRate : retRate));
 
   const scale = S.size / 100;
-  S.a += speed * Math.tan(steer) / (2.55 * Math.max(0.7, scale)) * (1 + 0.38 * hbRec) * dt;
+  if (!air) S.a += speed * Math.tan(steer) / (2.55 * Math.max(0.7, scale)) * (1 + 0.38 * hbRec) * dt;
 
   const gripVal = Math.min(1, dt * (1.85 + (6.65 + gripLvl * 1.1) * (1 - hbRec)));
+  if (!air) {
   vx += (Math.sin(S.a) * speed - vx) * gripVal;
   vz += (Math.cos(S.a) * speed - vz) * gripVal;
+  }
   const ox = S.x, oz = S.z;
   S.x += vx * dt; S.z += vz * dt;
 
@@ -2373,7 +2402,15 @@ function step(dt) {
   if (Math.abs(S.z) > lim) { S.z = Math.sign(S.z) * lim; if (Math.abs(speed) > 4) dmg = Math.min(100, dmg + Math.abs(speed) * 0.9); speed *= 0.3; vz = 0; }
 
   if (world) collideWorld(ox, oz, dt);
-  else collideArenaProps(dt);
+  else {
+    collideArenaProps(dt);
+    let h = rampAt(S.x, S.z);
+    if (h - S.y > 0.55) { S.x = ox; S.z = oz; speed *= -0.2; vx = vz = 0; h = rampAt(ox, oz); } // rampaning yoni yoki orqa devori
+    ride(h, dt, Math.hypot(S.x - ox, S.z - oz));
+    const dx = Math.sin(S.a) * 1.3, dz = Math.cos(S.a) * 1.3;
+    const slope = air ? vy / Math.max(8, Math.abs(speed)) : (rampAt(S.x + dx, S.z + dz) - rampAt(S.x - dx, S.z - dz)) / 2.6;
+    car.rotation.x += (-Math.atan(clamp(slope, -.35, .35)) - car.rotation.x) * Math.min(1, dt * (air ? 3 : 10));
+  }
 
   // Masofa, statistika, yoqilg'i
   const moved = Math.hypot(S.x - ox, S.z - oz);
@@ -2402,13 +2439,17 @@ function step(dt) {
 
   // Tutun & Nitro alangasi
   smokeT += dt;
-  if (smokeT > 0.045) {
+  if (smokeT > 0.03) {
     smokeT = 0;
-    const rx = Math.sin(S.a) * (-1.9 * scale), rz = Math.cos(S.a) * (-1.9 * scale);
-    const sx = Math.cos(S.a) * 0.65 * scale, sz = -Math.sin(S.a) * 0.65 * scale;
-    if (isDrifting && O.hi) {
-      FX.spawn(S.x + rx + sx, (S.y || 0) + 0.16, S.z + rz + sz, (Math.random() - 0.5) * 1.2, 0.8, (Math.random() - 0.5) * 1.2, 0xdbe4ee, 0.65, 0.45, 1.8);
-      FX.spawn(S.x + rx - sx, (S.y || 0) + 0.16, S.z + rz - sz, (Math.random() - 0.5) * 1.2, 0.8, (Math.random() - 0.5) * 1.2, 0xdbe4ee, 0.65, 0.45, 1.8);
+    const rx = Math.sin(S.a) * (-1.5 * scale), rz = Math.cos(S.a) * (-1.5 * scale);
+    const sx = Math.cos(S.a) * 0.75 * scale, sz = -Math.sin(S.a) * 0.75 * scale;
+    const burn = val('gas') > 0.85 && gear !== 'N' && gear !== 'P' && Math.abs(speed) > 0.3 && Math.abs(speed) < 7;
+    const lock = val('brake') > 0.8 && Math.abs(speed) > 14;
+    if (!air && (isDrifting || burn || lock)) {
+      for (const q of O.hi ? [1, -1] : [1]) {
+        const j = () => (Math.random() - 0.5);
+        FX.spawn(S.x + rx + sx * q + j() * .3, (S.y || 0) + 0.2, S.z + rz + sz * q + j() * .3, vx * 0.18 + j() * 1.4, 0.3 + Math.random() * 0.7, vz * 0.18 + j() * 1.4, Math.random() < 0.5 ? 0xd9dde2 : 0xbfc5cc, 1.4 + Math.random() * 0.9, 0.55, 3.2 + Math.random() * 1.4);
+      }
     }
     if (nosReady) {
       FX.spawn(S.x + rx * 1.08, (S.y || 0) + 0.35, S.z + rz * 1.08, -vx * 0.25, 0.3, -vz * 0.25, 0x35e8ff, 0.26, 0.5, 0.1);
@@ -4052,7 +4093,7 @@ const kn = c => c ? c.replace(/^Key|^Digit/, '').replace('ArrowUp', '↑').repla
 
 function applySettings() {
   for (const k in MAP) delete MAP[k];
-  for (const [a] of ACT_KEYS.slice(0, 6)) for (const c of (O.keys[a] || [])) if (c) MAP[c] = a;
+  for (const [a] of ACT_KEYS.slice(0, 7)) for (const c of (O.keys[a] || [])) if (c) MAP[c] = a;
   R.setPixelRatio(O.hi ? Math.min(devicePixelRatio, 1.75) : 0.9);
   document.body.classList.toggle('useArrows', !!O.arrows);
   const isTouch = matchMedia('(pointer:coarse)').matches;
@@ -4063,7 +4104,7 @@ function applySettings() {
   if (!O.sound) SFX.stopAll();
   const kh = $('keyHints');
   kh.hidden = !(O.hints && !isTouch);
-  kh.textContent = ACT_KEYS.slice(0, 9).map(a => `${kn(O.keys[a[0]]?.[0])} ${a[1].split(' ')[0]}`).join(' · ');
+  kh.textContent = ACT_KEYS.slice(0, 10).map(a => `${kn(O.keys[a[0]]?.[0])} ${a[1].split(' ')[0]}`).join(' · ');
   writeJson(SET_KEY, O);
 }
 
@@ -4202,7 +4243,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyR') resetCar();
   if (e.code === 'KeyF') resetView();
 
-  const act = ACT_KEYS.slice(6).find(a => (O.keys[a[0]] || []).includes(e.code))?.[0];
+  const act = ACT_KEYS.slice(7).find(a => (O.keys[a[0]] || []).includes(e.code))?.[0];
   if (act === 'gup' || act === 'gdn') {
     const L = GEARS[mode], n = L[L.indexOf(gear) + (act === 'gup' ? 1 : -1)];
     if (n) shift(n);
@@ -5147,6 +5188,7 @@ for (const [b, key] of list) {
 setInterval(() => {
   if (hub) return;
   buildGearBox(); clutch.hidden = mode !== 'M';
+  for (const [b, , n, c] of list) { b.dataset.p = Math.round(ped[n].v * 100) + '%'; b.style.setProperty('--p', ped[n].v * 100 + '%'); b.style.setProperty('--c', `rgb(${c})`); }
   for (const [b, , n, c] of list) b.style.filter = ped[n].v > .03 ? `drop-shadow(0 0 ${4 + ped[n].v * 10}px rgb(${c})) brightness(${1 + ped[n].v * .5})` : '';
 }, 60);
 }
@@ -5225,7 +5267,7 @@ let last = performance.now();
     sound(clips[hit > 8 ? (Math.random() < .5 ? 'crash2' : 'crash3') : 'metal_clang'], Math.min(1, .4 + hit / 20));
   }
   prevD = dmg; prevV = speed;
-  if (!hub && dmg >= 55 && Math.random() < dmg / 500) puff(nose(1), dmg >= 80 ? 0x333333 : 0x999999, .25, new T.Vector3((Math.random() - .5) * .4, 1.2, (Math.random() - .5) * .4), 1.4);
+  if (!hub && dmg >= 55 && Math.random() < dmg / 500) { const n = nose(1); FX.spawn(n.x, n.y, n.z, (Math.random() - .5) * .5, 1.1, (Math.random() - .5) * .5, dmg >= 80 ? 0x2b2b2b : 0xa4a8ad, 2, .35, 2.4); };
   if (dmg >= 80 && Math.abs(speed) > 14) speed *= .97;
   for (let i = bits.length - 1; i >= 0; i--) {
     const b = bits[i]; b.life -= dt; b.m.position.addScaledVector(b.vel, dt); if (b.max < 1) b.vel.y -= 9 * dt;
