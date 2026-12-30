@@ -13,17 +13,20 @@ button,input{font:inherit;color:#fff;background:#0a1324;border:1px solid #33476b
 h3{margin:14px 0 6px;font-size:14px}div.r{display:flex;gap:6px;flex-wrap:wrap}.sw{width:30px;height:30px;padding:0}
 @media(orientation:landscape){header{right:300px}aside{top:10px}}
 @media(orientation:portrait){aside{left:10px;width:auto;top:55%}}</style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head><body>
+<script src="update.js"></script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}</script></head><body>
 <header></header><aside></aside>
 <script type="module">
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {applyLook,applyEdit,SRC,spoilersReady} from './look.js';
+import {SALON_DEF,salonParts,salonEye,seeThrough,salonPanel} from './salon.js';
 const C=JSON.parse(sessionStorage.getItem('uz-tune')||'null');if(!C)location.replace('index.html');
 const P=JSON.parse(localStorage.getItem('uzrp-p')||'{}'),i=C.i;
 for(const k of ['col','neon','eng','turbo','grip','tune'])P[k]=Object.assign({},P[k]);
-const K=P.tune[i]={...P.tune[i]},hist=[],head=document.querySelector('header'),side=document.querySelector('aside');
+const K=P.tune[i]={...P.tune[i]};K.salon={...SALON_DEF,...K.salon,parts:{...K.salon?.parts}};
+let part=null,inCab=false,cabView=null;const hist=[],head=document.querySelector('header'),side=document.querySelector('aside');
 const el=(t,p,text='',cls='')=>{const e=document.createElement(t);e.textContent=text;e.className=cls;p.append(e);return e};
 const btn=(p,t,f,on)=>{const b=el('button',p,t,on?'on':'');b.onclick=f;return b};
 const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});document.body.prepend(R.domElement);R.setPixelRatio(Math.min(2,devicePixelRatio));
@@ -37,16 +40,33 @@ function save(){localStorage.setItem('uzrp-p',JSON.stringify(P));if(C.uid)localS
 function show(){
   neon.visible=!!P.neon[i];if(P.neon[i])neon.material.color.set(P.neon[i]);
   if(car){car.traverse(m=>{if(!m.isMesh)return;m.userData.col=P.col[i];if(!P.col[i]&&SRC.has(m))m.material=SRC.get(m)});applyLook(T,car,K)}
-  draw()}
+  cabMode();draw()}
+const cabLight=new T.PointLight(0xfff1e0,0,4,1.2);scene.add(cabLight);
+// belgi qo'yilsa kamera haydovchi o'rniga o'tadi: shu salon preview'i
+function cabMode(){
+  if(!car)return;const c=K.salon,on=!!c.on;
+  seeThrough(car,on);
+  if(on){const e=salonEye(T,car,c);cabLight.position.set(0,e.y,e.z+.25);cabLight.color.set(c.light);cabLight.intensity=c.glow*2;
+    cam.fov=c.fov;cam.near=.02;cam.updateProjectionMatrix();
+    const sig=[c.x,c.y,c.z].join();if(!inCab||sig!==cabView){orbit.minDistance=.01;orbit.maxDistance=.6;orbit.maxPolarAngle=Math.PI;orbit.autoRotate=false;orbit.enableZoom=false;cam.position.copy(e);orbit.target.copy(e).add(new T.Vector3(-.05,-.12,.45));cabView=sig}}
+  else if(inCab){cabLight.intensity=0;cam.fov=50;cam.near=.1;cam.updateProjectionMatrix();orbit.minDistance=2.5;orbit.maxDistance=12;orbit.maxPolarAngle=1.52;orbit.enableZoom=true;orbit.target.set(0,.8,0);cam.position.set(5,2.4,5.5);part=null}
+  inCab=on}
+let down=null;R.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+R.domElement.addEventListener('pointerup',e=>{if(!car||!K.salon.on||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
+  const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);
+  const h=ray.intersectObject(car,true).find(h=>h.object.visible&&!(h.object.material.transparent&&h.object.material.opacity<.2));
+  part=h?salonParts(car).find(p=>p.mesh===h.object)?.key||null:null;draw()});
 const snap=()=>JSON.stringify([P.col[i]||'',P.neon[i]||'',P.plate||'',K]);
 function set(fn){hist.push(snap());fn();save();show()}
-function undo(){const s=hist.pop();if(!s)return;const [c,n,p,k]=JSON.parse(s);P.col[i]=c;P.neon[i]=n;P.plate=p;for(const x in K)delete K[x];Object.assign(K,k);save();show()}
+function undo(){const s=hist.pop();if(!s)return;const [c,n,p,k]=JSON.parse(s);P.col[i]=c;P.neon[i]=n;P.plate=p;for(const x in K)delete K[x];Object.assign(K,k);K.salon={...SALON_DEF,...K.salon,parts:{...K.salon?.parts}};save();show()}
 function colors(title,cur,apply){el('h3',side,title);const r=el('div',side,'','r');
   for(const c of ['#e53935','#ff8f00','#ffd21f','#16a34a','#16d9b8','#1f7bff','#7c3aed','#f4f4f5','#8b95a1','#111318']){const b=btn(r,'',()=>set(()=>apply(c)),cur===c);b.classList.add('sw');b.style.background=c;b.ariaLabel=c;if(cur===c)b.style.outline='3px solid #fff'}
   const x=el('input',r);x.type='color';x.value=cur||'#888888';x.onchange=()=>set(()=>apply(x.value));btn(r,'Asl',()=>set(()=>apply('')))}
 function choice(title,list,cur,apply){el('h3',side,title);const r=el('div',side,'','r');for(const [t,v] of list)btn(r,t,()=>set(()=>apply(v)),(cur||list[0][1])===v)}
 function draw(){
   const top=side.scrollTop;side.textContent='';document.getElementById('money').textContent='$ '+Math.floor(P.cash||0).toLocaleString();
+  el('h3',side,'Salon');
+  salonPanel(el('div',side),K.salon,(fn,redraw)=>{if(redraw)return set(fn);fn();save();if(car){applyLook(T,car,K);seeThrough(car,!!K.salon.on);cabMode()}},{part,parts:car?salonParts(car):null});
   colors('Kuzov rangi',P.col[i],v=>P.col[i]=v);
   choice('Bo‘yoq turi',[['Asl',''],['Yaltiroq','gloss'],['Metall','metal'],['Matoviy','matte']],K.finish,v=>K.finish=v);
   colors('Disk rangi',K.rim,v=>K.rim=v);
@@ -69,12 +89,12 @@ const sb=btn(head,'Aylantirish',()=>spin(sb));
 btn(head,'Faralar',()=>lamps.forEach(l=>l.visible=!l.visible));
 btn(head,'Tun / kun',()=>{const n=hemi.intensity>1;hemi.intensity=n?.35:2;sun.intensity=n?.2:2});
 if(!navigator.userAgent.includes('UzParkingApk'))btn(head,'Rasm olish',()=>{const a=document.createElement('a');a.href=R.domElement.toDataURL();a.download='tuning.png';a.click()});
-btn(head,'Tozalash',()=>set(()=>{P.col[i]='';P.neon[i]='';for(const x in K)delete K[x]}));
+btn(head,'Tozalash',()=>set(()=>{P.col[i]='';P.neon[i]='';for(const x in K)delete K[x];K.salon={...SALON_DEF,parts:{}}}));
 if(!navigator.userAgent.includes('UzParkingApk'))btn(head,'⛶',full).title='To‘liq ekran (F)';
 el('span',head).id='money';head.append(status);
 addEventListener('keydown',e=>{if(e.target.matches('input'))return;
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();undo()}else if(e.code==='KeyF')full();else if(e.code==='KeyR')spin(sb);else if(e.code==='Escape')back()});
-const L=new GLTFLoader(),RAW='https://raw.githubusercontent.com/sadikovuzz08-glitch/uzparking/main/';
+const L=new GLTFLoader(),RAW=window.UZ_APP?'models/':'https://raw.githubusercontent.com/sadikovuzz08-glitch/uzparking/main/';
 status.textContent='Garaj yuklanmoqda…';
 L.loadAsync(RAW+'car_garage__desert_garage_environment.glb').then(g=>{g.scene.scale.setScalar(2.2);scene.add(g.scene);
   g.scene.updateMatrixWorld(true);const hit=new T.Raycaster(new T.Vector3(0,3,0),new T.Vector3(0,-1,0)).intersectObject(g.scene,true)[0];if(hit)g.scene.position.y=-hit.point.y;status.textContent=''}).catch(()=>status.textContent='Garaj modeli ochilmadi');

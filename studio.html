@@ -5,7 +5,7 @@ button,input,select{font:inherit;background:#0b0f12;color:#eef;border:1px solid 
 aside button{display:block;width:100%;margin:3px 0;text-align:left}label{display:flex;justify-content:space-between;gap:6px;margin:5px 0;align-items:center}label input{width:130px}h3{margin:10px 0 4px}
 #gate{position:fixed;inset:0;background:#0b0d10;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;z-index:9}#gate[hidden]{display:none}#msg{margin-left:auto;color:#ffd23f}
 @media(max-width:800px){body{grid-template:auto 45vh 1fr/1fr 1fr}header{grid-column:1/-1}main{grid-column:1/-1;grid-row:2}}</style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script><style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}</script><style>
 :root{--line:#2a3546;--y:#ffd21f}
 html,body{background:#10141b;font:13px/1.35 system-ui}body{grid-template:auto 1fr/260px 1fr 300px}
 header{background:#171e29;border-bottom:3px solid var(--y);padding:10px 12px}
@@ -37,6 +37,7 @@ input,select{background:#0a1224!important}
 <header id="bar"></header><aside><h3>O‘yindagi mashinalar</h3><div id="cars"></div><h3>Repodagi modellar</h3><div id="files"></div><h3>Qismlar</h3><div id="parts"></div></aside><main></main><aside id="side"></aside>
 <script type="module">
 import * as T from 'three';
+import {SALON_DEF,applySalon,salonParts,salonEye,seeThrough,salonPanel} from './salon.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -83,16 +84,32 @@ function refit(){if(!model)return;fit.scale.setScalar(1);fit.position.set(0,0,0)
   if(isMap){holder.scale.setScalar(C.k||1);return}
   fit.updateMatrixWorld(true);const b=new T.Box3().setFromObject(model),z=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3()),k=(C.len||4.5)/Math.max(.1,z.z);
   holder.scale.setScalar(k);holder.position.set(-c.x*k,-b.min.y*k,-c.z*k);fit.scale.set(C.sx||1,C.sy||1,1);fit.position.y=C.y||0}
+let salonPart=null,inCab=false,cabView='';
+const cabLight=new T.PointLight(0xfff1e0,0,4,1.2);scene.add(cabLight);
+function cabMode(){
+  if(!model||!C.salon)return;const c=C.salon,on=!!c.on&&!isMap;
+  applySalon(model,c);seeThrough(model,on);grid.visible=front.visible=!on&&!isMap;
+  if(on){const e=salonEye(T,fit,c);cabLight.position.set(0,e.y,e.z+.25);cabLight.color.set(c.light);cabLight.intensity=c.glow*2;
+    cam.fov=c.fov;cam.near=.02;cam.updateProjectionMatrix();orbit.enableZoom=false;
+    const sig=[c.x,c.y,c.z].join();if(!inCab||sig!==cabView){cam.position.copy(e);orbit.target.copy(e).add(new T.Vector3(-.05,-.12,.45));cabView=sig}}
+  else if(inCab){cabLight.intensity=0;cam.fov=45;cam.near=.1;cam.updateProjectionMatrix();orbit.enableZoom=true;cam.position.set(6,4,8);orbit.target.set(0,1,0);salonPart=null}
+  inCab=on}
+function salonUI(s){
+  C.salon={...SALON_DEF,...C.salon,parts:{...C.salon?.parts}};
+  el('h3',s,'Salon');
+  salonPanel(el('div',s),C.salon,(fn,redraw)=>{fn();cabMode();if(redraw)side()},{part:salonPart,parts:salonParts(model)});
+}
 function pick(o){sel=o;o?tc.attach(o):tc.detach();box?.removeFromParent();if(o){box=new T.BoxHelper(o,0xffd23f);scene.add(box)}parts();side()}
 let down;R.domElement.onpointerdown=e=>down=[e.clientX,e.clientY];
-R.domElement.onpointerup=e=>{if(!model||tc.dragging||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const r=R.domElement.getBoundingClientRect(),ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);pick(ray.intersectObject(model,true).find(h=>h.object.visible)?.object||null)};
+R.domElement.onpointerup=e=>{if(!model||tc.dragging||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const r=R.domElement.getBoundingClientRect(),ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);const hit=ray.intersectObject(model,true).find(h=>h.object.visible&&!(inCab&&h.object.material.transparent&&h.object.material.opacity<.2))?.object||null;
+  if(inCab){salonPart=hit?salonParts(model).find(p=>p.mesh===hit)?.key||null:null;side();return}pick(hit)};
 function parts(){const p=$('parts');p.textContent='';let n=0;model?.traverse(o=>{if(o.isMesh&&n++<300){const b=el('button',p,(o.visible?'● ':'○ ')+(o.name||'qism '+n),o===sel?'on':'');b.onclick=()=>pick(o)}})}
 async function open(url,file,map,car){say('Yuklanmoqda…');try{const g=await new GLTFLoader().loadAsync(url);holder.clear();pick(null);model=g.scene;base=car||null;if(base?.i===0){model.updateMatrixWorld(true);let low=1e9;const a=[];model.traverse(x=>{if(x.isMesh){const b=new T.Box3().setFromObject(x);a.push([x,b]);if(/tire/i.test(x.name))low=Math.min(low,b.min.y)}});for(const [x,b] of a)if(b.min.y<low-.15){x.visible=false;x.userData.auto=1}model.rotation.y+=Math.PI}model.userData.ry=model.rotation.y;holder.add(model);undo=[];redo=[];gone=new Set();name=file.replace(/\.glb$/i,'');isMap=map??/garage|race|city|map|simulator|track/i.test(name);
   const snap=await D.get(D.ref(db,`uzrpconfig/${isMap?'maps':'cars'}/${name}`)).catch(()=>null);
   C={name,price:5000,speed:180,limit:0,len:4.5,rot:0,y:0,sx:1,sy:1,metal:-1,rough:-1,color:'',hide:[],k:1,spawnX:0,spawnZ:0,...snap?.val()};if(C.spawn)[C.spawnX,C.spawnZ]=C.spawn;
   if(base){const s=(await D.get(D.ref(db,'uzrpconfig/base/'+base.i)).catch(()=>null))?.val()||{};C={name:base.title,price:base.price,speed:base.speed,off:false,rot:0,y:0,sx:1,sy:1,metal:-1,rough:-1,color:'',hide:[],...s,len:+(base.len*(s.k||1)).toFixed(2)}}
   let tris=0;model.traverse(o=>{if(o.isMesh){tris+=(o.geometry.index||o.geometry.attributes.position).count/3;if(C.hide?.includes(o.name))o.visible=false}});
-  refit();front.visible=!isMap;parts();side();const d=isMap?60:8;cam.position.set(d,d*.6,d);orbit.target.set(0,1,0);say(`${name}: ${Math.round(tris).toLocaleString()} uchburchak`+(tris>300000?' (telefon uchun og‘ir)':''))}catch(e){say('Model ochilmadi: '+e.message)}}
+  refit();front.visible=!isMap;salonPart=null;inCab=false;cam.fov=45;cam.near=.1;cam.updateProjectionMatrix();orbit.enableZoom=true;cabLight.intensity=0;parts();side();const d=isMap?60:8;cam.position.set(d,d*.6,d);orbit.target.set(0,1,0);cabMode();say(`${name}: ${Math.round(tris).toLocaleString()} uchburchak`+(tris>300000?' (telefon uchun og‘ir)':''))}catch(e){say('Model ochilmadi: '+e.message)}}
 async function cars(){const f=$('cars');f.textContent='';
   const RAW='https://raw.githubusercontent.com/sadikovuzz08-glitch/uzparking/main/';
   const add=(title,go)=>{const b=el('button',f,title);b.onclick=()=>{[...f.children].forEach(x=>x.className='');b.className='on';go()}};
@@ -118,6 +135,7 @@ function side(){const s=$('side');s.textContent='';if(!model)return;
     const m=[].concat(sel.material)[0],own=()=>sel.material=[].concat(sel.material)[0].clone();
     for(const [t,key,type] of [['Rang','color','color'],['Metall','metalness','range'],['G‘adirlik','roughness','range']]){if(m[key]===undefined)continue;const l=el('label',s,t),i=el('input',l);i.type=type;if(type==='range'){i.min=0;i.max=1;i.step=.05;i.value=m[key]}else i.value='#'+m.color.getHexString();
       i.onchange=()=>{const o=sel,old=o.material,n=own();type==='color'?n.color.set(i.value):n[key]=+i.value;act(()=>o.material=n,()=>o.material=old)}}}
+  if(!isMap)salonUI(s);
   el('h3',s,isMap?'Xarita':'Mashina');field(s,'Nomi','name','text');
   if(isMap){const l=el('label',s,'Yangilanadigan xarita'),o=el('select',l);for(const [v,t] of [['sf','San Francisco'],['race','Sahro poyga']])el('option',o,t).value=v;o.value=C.target||(/skidstorm/.test(name)?'race':'sf');C.target=o.value;o.onchange=()=>C.target=o.value;field(s,'Masshtab','k','number',.1);field(s,'Start X','spawnX');field(s,'Start Z','spawnZ')}
   else{el('div',s,'Old tomoni yashil strelkaga qarasin:');el('button',s,'90° burish').onclick=()=>{C.rot=((C.rot||0)+90)%360;refit()};field(s,'Burilish°','rot','number',15);field(s,'Narxi','price','number',500);field(s,'Tezlik','speed');field(s,'Limit (0=cheksiz)','limit');field(s,'Uzunlik (m)','len','number',.1);field(s,'Eni','sx','number',.05);field(s,'Bo‘yi','sy','number',.05);field(s,'Balandlik','y','number',.05);field(s,'Kuzov rangi','color','color')}

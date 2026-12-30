@@ -1,4 +1,5 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {applySalon} from './salon.js';
 const PACK=[];
 export const spoilersReady=new GLTFLoader().loadAsync('spoilers.glb').then(g=>{g.scene.updateMatrixWorld(true);g.scene.traverse(m=>{if(!m.isMesh)return;const q=m.geometry.clone().applyMatrix4(m.matrixWorld);q.computeBoundingBox();const b=q.boundingBox;q.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);PACK.push({q,m:m.material,w:b.max.x-b.min.x})})}).catch(()=>{});
 // Tuning ko'rinishi: o'yin va tuning garaji bir xil funksiyadan foydalanadi
@@ -18,6 +19,7 @@ export function applyLook(T,o,k){
     if(glass&&k?.tint){a.color.multiplyScalar(1-k.tint);a.transparent=true;a.opacity=Math.min(1,(a.opacity||1)+k.tint*.6)}
     if(paint&&k?.finish){[a.metalness,a.roughness]={gloss:[.3,.12],metal:[.9,.28],matte:[0,.9]}[k.finish]}
   });
+  if(k?.salon)applySalon(o,k.salon);
   o.position.y=k?.h||0;
   o.getObjectByName('uzSpoiler')?.removeFromParent();
   const sp=k?.spoiler&&PACK[k.spoiler-1];
@@ -31,6 +33,7 @@ const p=o.clone();p.position.set(0,0,0);p.rotation.set(0,0,0);p.updateMatrixWorl
 // studiyada o'zgartirilgan standart mashina (uzrpconfig/base/{i})
 export function applyEdit(T,o,b){
   if(!b?.edit)return;
+  if(b.salon?.on)applySalon(o,b.salon);
   const t=new T.Group(),k=b.k||1;t.add(...o.children);o.add(t);
   t.scale.set(k*(b.sx||1),k*(b.sy||1),k);t.position.y=b.y||0;t.rotation.y=(b.rot||0)*Math.PI/180;
   t.traverse(m=>{if(!m.isMesh)return;if(b.hide?.includes(m.name))m.visible=false;
