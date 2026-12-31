@@ -7,7 +7,7 @@
   const MODELS = [
     ['daewoo_matiz', 13397852], ['lacetti', 1941100], ['nexia', 5097856], ['spark', 4637480], ['malibu', 5319784], ['gentra', 5450288],
     ['onix', 4412156], ['future_car_zis-110', 16445956], ['arms', 3958804], ['car_garage__desert_garage_environment', 8302084],
-    ['skidstorm_-_desert_race', 3535068], ['car_driving_simulator_sf_-_san_francisco', 21837928],
+    ['skidstorm_-_desert_race', 3535068], 
     ['chevrolet_corvette_c7_stingray_pre-release', 2581400], ['harlows_chevrolet_corvette_stingray_nfs_unbound', 16250392],
     ['nissan_silvia_s15_custom (1)', 21081100]
   ];
