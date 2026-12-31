@@ -64,7 +64,7 @@ function colors(title,cur,apply){el('h3',side,title);const r=el('div',side,'','r
   const x=el('input',r);x.type='color';x.value=cur||'#888888';x.onchange=()=>set(()=>apply(x.value));btn(r,'Asl',()=>set(()=>apply('')))}
 function choice(title,list,cur,apply){el('h3',side,title);const r=el('div',side,'','r');for(const [t,v] of list)btn(r,t,()=>set(()=>apply(v)),(cur||list[0][1])===v)}
 function draw(){
-  const top=side.scrollTop;side.textContent='';document.getElementById('money').textContent='$ '+Math.floor(P.cash||0).toLocaleString();
+  const top=side.scrollTop;side.textContent='';document.getElementById('money').textContent=Math.floor(P.cash||0).toLocaleString('ru-RU')+' so‘m';
   el('h3',side,'Salon');
   salonPanel(el('div',side),K.salon,(fn,redraw)=>{if(redraw)return set(fn);fn();save();if(car){applyLook(T,car,K);seeThrough(car,!!K.salon.on);cabMode()}},{part,parts:car?salonParts(car):null});
   colors('Kuzov rangi',P.col[i],v=>P.col[i]=v);
@@ -77,7 +77,7 @@ function draw(){
   el('h3',side,'Davlat raqami');const p=el('input',side);p.maxLength=11;p.value=P.plate||'01 A 777 AA';p.onchange=()=>set(()=>P.plate=p.value.toUpperCase());
   el('h3',side,'Kuchaytirish');
   for(const [k,t,max,base] of [['eng','Dvigatel',5,1400],['turbo','Turbo nitro',3,1200],['grip','Shina va tormoz',3,1000]]){
-    const l=P[k][i]||0,cost=base*(l+1),b=btn(el('div',side,'','r'),`${t} ${l}/${max}: ${l<max?'$'+cost:'MAX'}`,()=>{P.cash-=cost;P[k][i]=l+1;save();draw()});b.disabled=l>=max||(P.cash||0)<cost;b.style.cssText='width:100%;margin-bottom:6px'}
+    const l=P[k][i]||0,cost=base*(l+1),b=btn(el('div',side,'','r'),`${t} ${l}/${max}: ${l<max?cost+' so‘m':'MAX'}`,()=>{P.cash-=cost;P[k][i]=l+1;save();draw()});b.disabled=l>=max||(P.cash||0)<cost;b.style.cssText='width:100%;margin-bottom:6px'}
   side.scrollTop=top}
 const full=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
 const back=()=>location.href='index.html';
