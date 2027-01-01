@@ -997,6 +997,7 @@ import { applySalon, salonEye } from './salon.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {fx, surface, dressCity, waterMirror, makeAir} from './gfx.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
 window.createImageBitmap = undefined;
@@ -3273,6 +3274,7 @@ async function setMap(i) {
         root.traverse(o => { if (o.isMesh && (/^(Terrain|Island|Water)_/.test(o.material?.name || '') || M.hide?.includes(o.name))) junk.push(o); });
         junk.forEach(o => o.removeFromParent());
         const grid = build(root); mergeStatic(root);
+        if (i === 3) { dressCity(root); root.userData.mirror = waterMirror(root); }
         w = mapCache[i] = { root, grid, range: M.range };
       }
     }
@@ -4605,7 +4607,12 @@ if (abs(vLp.x) < 1.35 && vLp.y < 1.15 && abs(vLp.z) > 1.5 && abs(vLp.z) < 3.0) {
     m.customProgramCacheKey = () => 'uzlamp' + amber;
   });
 }
+let airFx = null;
 function carLights(dt) {
+  airFx ||= makeAir(scene, car);
+  fx.speed = hub ? 0 : speed; fx.on.value = env.quality === 'Past' ? 0 : 1;
+  airFx(dt, { x: S.x, y: S.y || 0, z: S.z, speed, lights: lights || crashLit, hub });
+  const mir = world?.root.userData.mirror; if (mir) mir.visible = env.quality === 'Yuqori';
   // burilib bo'lgach povorot o'zi o'chadi
   if (sigL !== sigR) {
     const key = sigL ? 1 : -1;
@@ -5212,7 +5219,7 @@ function build(n) {
   const obs = [], cones = [], movers = [];
   const solid = (x, z, a, hw, hl) => obs.push({ x: ox + x, z: oz + z, a, hw, hl });
   // yer va chegara
-  add(new T.PlaneGeometry(36, 80).rotateX(-Math.PI / 2), std(0xffffff, { map: asphalt, roughness: .95 }), ox, .025, oz + 30);
+  { const m = std(0xffffff, { map: asphalt, roughness: .9 }); surface(m, { s: .25, bump: .025, rough: .5, scale: 5 }); add(new T.PlaneGeometry(36, 80).rotateX(-Math.PI / 2), m, ox, .025, oz + 30); }
   const curb = std(0xffffff, { map: stripe });
   for (const s of [-1, 1]) { add(bx(.5, .6, 80), curb, ox + s * 18, .3, oz + 30); solid(s * 18, 30, 0, .25, 40); }
   for (const z of [-10, 70]) { add(bx(36, .6, .5), curb, ox, .3, oz + z); solid(0, z, 0, 18, .25); }

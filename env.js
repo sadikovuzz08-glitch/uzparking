@@ -4,6 +4,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { fx } from './gfx.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 export const DAY_SEC = 300, NIGHT_SEC = 300; // har 5 daqiqada kun <-> tun
@@ -289,7 +290,8 @@ void main(){
   }
 
   // ---------- film effekti ----------
-  let composer = null, bloom = null, size = '';
+  let composer = null, bloom = null, size = '', grade = null;
+  const sunP = new T.Vector3();
   function makeComposer() {
     const rt = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 2 });
     composer = new EffectComposer(R, rt);
@@ -297,12 +299,18 @@ void main(){
     bloom = new UnrealBloomPass(new T.Vector2(256, 256), .2, .45, .92);
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
-    composer.addPass(new ShaderPass({
-      uniforms: { tDiffuse: { value: null } },
+    composer.addPass(grade = new ShaderPass({
+      uniforms: { tDiffuse: { value: null }, uBlur: { value: 0 }, uSun: { value: new T.Vector2() }, uRay: { value: 0 } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
-      fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
-void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(.299,.587,.114));
-  c = mix(vec3(l), c, 1.08); c = (c - .5) * 1.05 + .5;
+      fragmentShader: `uniform sampler2D tDiffuse; uniform float uBlur, uRay; uniform vec2 uSun; varying vec2 vUv;
+void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb;
+  vec2 d = vUv - vec2(.5, .52); float w = uBlur * smoothstep(.15, .6, length(d)); // tezlik xiraligi
+  if (w > .0005) { for (int i = 1; i < 7; i++) c += texture2D(tDiffuse, vUv - d * w * float(i) / 6.).rgb; c /= 7.; }
+  if (uRay > .01) { vec2 st = (uSun - vUv) / 24.; vec2 p = vUv; float a = 0.; // quyosh nurlari
+    for (int i = 0; i < 24; i++) { p += st; a += max(dot(texture2D(tDiffuse, p).rgb, vec3(.333)) - .82, 0.) * (1. - float(i) / 24.); }
+    c += vec3(1., .86, .6) * a * .16 * uRay; }
+  float l = dot(c, vec3(.299,.587,.114));
+  c = mix(vec3(l), c, 1.14); c = mix(c, c * c * (3. - 2. * c), .22);
   c += (l - .5) * vec3(.025, .004, -.025);
   vec2 q = vUv - .5; c *= 1. - dot(q, q) * .38;
   gl_FragColor = vec4(c, 1.); }`
@@ -313,6 +321,11 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(.299,.
     if (!composer) { makeComposer(); size = ''; }
     const key = innerWidth + 'x' + innerHeight + '@' + R.getPixelRatio();
     if (key !== size) { size = key; composer.setPixelRatio(R.getPixelRatio()); composer.setSize(innerWidth, innerHeight); }
+    grade.uniforms.uBlur.value = Math.min(.045, Math.max(0, Math.abs(fx.speed) - 12) * .0012);
+    sunP.copy(skyU.sunDir.value).multiplyScalar(500).add(cam.position).project(cam);
+    const seen = sunP.z < 1 && Math.abs(sunP.x) < 1.4 && Math.abs(sunP.y) < 1.4;
+    grade.uniforms.uSun.value.set(sunP.x * .5 + .5, sunP.y * .5 + .5);
+    grade.uniforms.uRay.value = seen ? (1 - skyU.night.value) * (1 - skyU.cover.value * .7) : 0;
     composer.render();
   }
 
